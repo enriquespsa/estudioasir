@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Examen 1 a 1 - UT2: Redes (PAR)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .option-btn { transition: all 0.15s ease-in-out; }
+        .option-btn:hover:not(:disabled) { background-color: #f1f5f9; border-color: #94a3b8; }
+        .correct-ans { background-color: #d1fae5 !important; border-color: #10b981 !important; color: #065f46 !important; font-weight: 600; }
+        .incorrect-ans { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white shadow-md py-4 px-4">
+        <div class="max-w-3xl mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-bold">UT2: Direccionamiento e Integración de Redes</h1>
+                <p class="text-slate-400 text-xs mt-0.5">Simulador de Examen (Modo 1 a 1 - 75 Preguntas)</p>
+            </div>
+            <div class="flex gap-3">
+                <div class="bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 text-center">
+                    <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Aciertos</span>
+                    <span id="score-display" class="text-lg font-bold text-emerald-400">0</span>
+                </div>
+                <div class="bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 text-center">
+                    <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Fallos</span>
+                    <span id="errors-display" class="text-lg font-bold text-rose-400">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-3xl mx-auto px-4 py-8 flex-grow w-full flex flex-col justify-center">
+        
+        <!-- Progress Bar -->
+        <div class="mb-6">
+            <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1.5">
+                <span id="block-badge" class="bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded-full">Bloque B2</span>
+                <span id="progress-text">Pregunta 1 de 75</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 1.33%"></div>
+            </div>
+        </div>
+
+        <!-- Question Card -->
+        <div id="quiz-card" class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 md:p-8">
+            <h2 id="question-text" class="text-lg md:text-xl font-bold text-slate-900 mb-6 leading-snug">
+                Cargando pregunta...
+            </h2>
+
+            <!-- Options Container -->
+            <div id="options-container" class="space-y-3">
+                <!-- Botones de opciones inyectados por JS -->
+            </div>
+
+            <!-- Instant Feedback Box -->
+            <div id="feedback-box" class="hidden mt-6 p-4 rounded-xl text-sm leading-relaxed border">
+                <p id="feedback-title" class="font-bold mb-1"></p>
+                <p id="feedback-explanation"></p>
+            </div>
+
+            <!-- Navigation Controls -->
+            <div class="mt-8 pt-5 border-t border-slate-100 flex justify-between items-center">
+                <button id="prev-btn" onclick="prevQuestion()" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                    ← Anterior
+                </button>
+                
+                <span class="text-xs text-slate-400 hidden sm:inline">Selecciona una opción para corregir al instante</span>
+
+                <button id="next-btn" onclick="nextQuestion()" class="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow transition-colors">
+                    Siguiente →
+                </button>
+            </div>
+        </div>
+
+        <!-- Final Summary Card (Hidden until finished) -->
+        <div id="summary-card" class="hidden bg-white rounded-2xl shadow-md border border-slate-200 p-8 text-center">
+            <h2 class="text-2xl font-bold text-slate-900 mb-2">¡Test Completado!</h2>
+            <p class="text-slate-600 mb-6">Has finalizado las 75 preguntas del repaso de la UT2.</p>
+            
+            <div class="grid grid-cols-3 gap-4 max-w-md mx-auto mb-8">
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <span class="block text-xs text-slate-500 uppercase">Nota / 10</span>
+                    <span id="final-grade" class="text-2xl font-extrabold text-blue-600">0.0</span>
+                </div>
+                <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
+                    <span class="block text-xs text-emerald-700 uppercase">Aciertos</span>
+                    <span id="final-hits" class="text-2xl font-extrabold text-emerald-600">0</span>
+                </div>
+                <div class="bg-rose-50 p-4 rounded-xl border border-rose-200">
+                    <span class="block text-xs text-rose-700 uppercase">Fallos</span>
+                    <span id="final-misses" class="text-2xl font-extrabold text-rose-600">0</span>
+                </div>
+            </div>
+
+            <div class="flex justify-center gap-4">
+                <button onclick="reviewQuiz()" class="px-5 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                    Revisar Preguntas
+                </button>
+                <button onclick="restartQuiz()" class="px-6 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow transition-colors">
+                    Reiniciar Test
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 text-center py-4 text-xs border-t border-slate-800">
+        <p>Planificación y Administración de Redes (PAR) - IES Venancio Blanco</p>
+    </footer>
+
+    <script>
+        const quizData = [
+            // --- BLOQUE B2: Medios y cableado (15 preguntas) ---
+            {
+                block: "Bloque B2: Medios de transmisión y cableado",
+                question: "¿Cuál es la principal diferencia fundamental entre los medios de transmisión guiados y los no guiados?",
+                options: [
+                    "Los guiados transmiten en alta frecuencia y los no guiados en baja frecuencia.",
+                    "En los medios guiados la señal viaja confinada a través de un cable, mientras que en los no guiados viaja por el aire.",
+                    "Los medios guiados son exclusivamente para fibra óptica y los no guiados para par trenzado.",
+                    "No existe diferencia técnica en el nivel físico de transmisión."
+                ],
+                answer: 1,
+                explanation: "Los medios guiados conducen la señal mediante un medio físico (cables de cobre o fibra), mientras que los no guiados utilizan el aire como canal de transmisión mediante ondas electromagnéticas."
+            },
+            {
+                block: "Bloque B2: Medios de transmisión y cableado",
+                question: "Según la norma ISO/IEC 11801, ¿qué indica la notación X/YTP en un cable de par trenzado?",
+                options: [
+                    "La velocidad máxima y la categoría del cable.",
+                    "El apantallado global (X) y el apantallado individual de cada par (Y).",
+                    "El fabricante y el año de certificación.",
+                    "La longitud máxima permitida en metros y el tipo de conector."
+                ],
+                answer: 1,
+                explanation: "La notación ISO/IEC 11801 utiliza X/YTP para denotar el apantallado global exterior (X) y el apantallado específico de cada par interno (Y)."
+            },
+            {
+                block: "Bloque B2: Medios de transmisión y cableado",
+                question: "¿Qué frecuencia máxima soporta típicamente un cable de categoría 6 según los estándares de redes?",
+                options: ["100 MHz", "250 MHz", "500 MHz", "2000 MHz"],
+                answer: 1,
+                explanation: "La categoría 6 trabaja hasta 250 MHz, permitiendo 1 Gb/s (y 10 Gb/s en tramos cortos), frente a los 100 MHz de la categoría 5e."
+            },
+            {
+                block: "Bloque B2: Medios de transmisión y cableado",
+                question: "¿Qué velocidad de Ethernet típico soporta un cable de categoría 5e a una distancia de 100 metros?",
+                options: ["10BASE-T (10 Mb/s)", "100BASE-TX (100 Mb/s)", "1000BASE-T (1 Gb/s)", "10GBASE-T (10 Gb/s)"],
+                answer: 2,
+                explanation: "La categoría 5e está diseñada y certificada para soportar redes 1000BASE-T (1 Gb/s) hasta los 100 metros de distancia."
+            },
+            {
+                block: "Bloque B2: Medios de transmisión y cableado",
+                question: "En el estándar de cableado T568B, ¿qué colores corresponden al pin 1 y al pin 2 respectivamente?",
+                options: [
+                    "Blanco-verde y Verde",
+                    "Blanco-naranja y Naranja",
+                    "Azul y Blanco-azul",
+                    "Blanco-marrón y Marrón"
+                ],
+                answer: 1,
+                explanation: "El estándar T568B ordena los pines 1 y 2 con Blanco-naranja y Naranja. El T568A utiliza Blanco-verde y Verde para esos mismos pines."
+            },
+            {
+                block: "Bloque B2: Medios de transmisión y cableado",
+                question: "¿Qué tipo de cable de red se debe utilizar para conectar un PC a un switch de red estándar?",
+                options: ["Cable cruzado", "Cable directo", "Cable de consola", "Cable coaxial"],
+                answer: 1,
+                explanation: "Para conectar equipos de distinta naturaleza (como un PC y un switch) se utiliza un cable directo con la misma norma en ambos extremos."
+            },
+            {
+                block: "Bloque B2: Medios de transmisión y cableado",
+                question: "¿Qué tipo de cable se requiere clásicamente para conectar directamente dos equipos iguales (ej. PC a PC o switch a switch) en redes de 10/100 Mb/s?",
+                options: ["Cable directo", "Cable cruzado", "Fibra monomodo", "Cable UTP sin apantallar"],
+                answer: 1,
+                explanation: "Los equipos iguales transmiten y reciben en los mismos pines, por lo que se requiere un cable cruzado (T568A en un extremo y T568B en el otro) para cruzar TX y RX."
+            },
+            {
+                block: "Bloque B2: Medios de transmisión y cableado",
+                question: "¿Para qué sirve específicamente un cable de consola (rollover)?",
+                options: [
+                    "Para conectar dos routers a máxima velocidad de fibra.",
+                    "Para unir un PC al puerto CONSOLE de un router o switch para su configuración inicial.",
+                    "Para extender redes inalámbricas de largo alcance.",
+                    "Para alimentar dispositivos mediante PoE."
+                ],
+                answer: 1,
+                explanation: "El cable de consola invierte completamente los pines de un extremo a otro (rollover) y se conecta al puerto serie/consola de gestión de los dispositivos de red."
+            },
+            {
+                block: "Bloque B2: Medios de transmisión y cableado",
+                question: "Según el cableado estructurado, ¿cuál es la longitud máxima permitida para el enlace permanente horizontal (desde el armario de planta hasta la roseta)?",
+                options: ["50 metros", "90 metros", "100 metros", "150 metros"],
+                answer: 1,
+                explanation: "El enlace permanente horizontal tiene un límite normativo de 90 metros, al que se suman hasta 10 metros de latiguillos para completar un canal total de 100 metros."
+            },
+            {
+                block: "Bloque B2: Medios de transmisión y cableado",
+                question: "¿Cuál es una diferencia física fundamental entre la fibra óptica multimodo (MMF) y la monomodo (SMF)?",
+                options: [
+                    "La multimodo utiliza cobre trenzado en su interior y la monomodo plástico.",
+                    "La multimodo tiene un núcleo mayor (50 o 62.5 µm) permitiendo múltiples rayos de luz, mientras que la monomodo tiene un núcleo muy estrecho (~9 µm).",
+                    "La monomodo solo funciona en interiores de oficinas pequeñas.",
+                    "La multimodo no requiere láseres ni fuentes de luz."
+                ],
+                answer: 1,
+                explanation: "La fibra multimodo (MMF) tiene un núcleo de mayor diámetro (50-62.5 µm) para distancias cortas/medias, y la monomodo (SMF) un núcleo de ~9 µm para largas distancias."
+            },
+            {
+                block: "Bloque B2: Medios de transmisión y cableado",
+                question: "¿Qué nivel de comprobación de cables verifica que cada hilo llega al pin correcto y detecta fallos como hilos abiertos, cortocircuitos o inversiones?",
+                options: [
+                    "Comprobador de continuidad simple",
+                    "Comprobador de mapa de hilos (wiremap)",
+                    "Certificador de categoría profesional",
+                    "Analizador de espectro óptico"
+                ],
+                answer: 1,
+                explanation: "El mapa de hilos (wiremap) comprueba pin a pin la correspondencia exacta y detecta anomalías físicas como abiertos, cortos o cruces."
+            },
+            {
+                block: "Bloque B2: Medios de transmisión y cableado",
+                question: "Durante la comprobación de un cable UTP, si uno de los LED del comprobador no se enciende en absoluto en ninguno de los extremos, ¿qué fallo típico indica?",
+                options: ["Cortocircuito", "Hilo abierto", "Par dividido", "Atenuación excesiva"],
+                answer: 1,
+                explanation: "Un hilo abierto (roto o mal crimpado) impide que la señal eléctrica llegue al otro extremo, haciendo que el LED correspondiente permanezca apagado."
+            },
+            {
+                block: "Bloque B2: Medios de transmisión y cableado",
+                question: "¿Cuál es el alcance orientativo típico de una red inalámbrica Wi-Fi según los estándares de medios no guiados?",
+                options: ["Unos pocos centímetros", "Decenas de metros", "Varios kilómetros", "Cientos de kilómetros"],
+                answer: 1,
+                explanation: "Las tecnologías Wi-Fi (IEEE 802.11) tienen un alcance orientado a decenas de metros, dependiendo del entorno y la potencia del punto de acceso."
+            },
+            {
+                block: "Bloque B2: Medios de transmisión y cableado",
+                question: "¿A qué denominación comercial corresponde el estándar inalámbrico IEEE 802.11ax?",
+                options: ["WiFi 4", "WiFi 5", "WiFi 6 / 6E", "WiFi 7"],
+                answer: 2,
+                explanation: "El estándar 802.11ax se comercializa bajo el nombre de WiFi 6 y WiFi 6E, optimizando el rendimiento en entornos con alta densidad de clientes."
+            },
+            {
+                block: "Bloque B2: Medios de transmisión y cableado",
+                question: "¿Qué tecnología de medios no guiados de banda ancha de larga distancia fue considerada histórica y hoy ha sido reemplazada por 4G y 5G?",
+                options: ["Bluetooth", "Infrarrojos", "WiMAX (IEEE 802.16)", "NFC"],
+                answer: 2,
+                explanation: "WiMAX (IEEE 802.16) se diseñó para cobertura metropolitana de larga distancia, siendo sustituida en la práctica por las tecnologías móviles 4G y 5G."
+            },
+
+            // --- BLOQUE B3: Direccionamiento físico y lógico (15 preguntas) ---
+            {
+                block: "Bloque B3: Direccionamiento físico y lógico",
+                question: "¿Cuántos bits componen una dirección física o dirección MAC en la capa de enlace?",
+                options: ["32 bits", "48 bits", "64 bits", "128 bits"],
+                answer: 1,
+                explanation: "Las direcciones MAC son identificadores únicos de 48 bits expresados habitualmente en formato hexadecimal."
+            },
+            {
+                block: "Bloque B3: Direccionamiento físico y lógico",
+                question: "¿Cuántos bits forman una dirección IPv4 en la capa de red?",
+                options: ["16 bits", "32 bits", "48 bits", "128 bits"],
+                answer: 1,
+                explanation: "IPv4 utiliza direcciones de 32 bits divididas en cuatro octetos separados por puntos."
+            },
+            {
+                block: "Bloque B3: Direccionamiento físico y lógico",
+                question: "¿Quién es el encargado habitual de asignar la dirección MAC física de una interfaz de red?",
+                options: [
+                    "El administrador de sistemas de la empresa",
+                    "El servidor DHCP de la red local",
+                    "El fabricante del hardware de la tarjeta de red",
+                    "El router principal mediante autoconfiguración"
+                ],
+                answer: 2,
+                explanation: "La dirección MAC es grabada de fábrica por el fabricante en la memoria ROM de la interfaz (OUI en los primeros bytes)."
+            },
+            {
+                block: "Bloque B3: Direccionamiento físico y lógico",
+                question: "¿Cuál es la dirección MAC universal de difusión (broadcast) utilizada para enviar tramas a todos los equipos de la red local?",
+                options: [
+                    "00:00:00:00:00:00",
+                    "ff:ff:ff:ff:ff:ff",
+                    "192.168.1.255",
+                    "10.255.255.255"
+                ],
+                answer: 1,
+                explanation: "La dirección ff:ff:ff:ff:ff:ff en capa 2 representa la difusión (broadcast) que procesan todas las estaciones del segmento local."
+            },
+            {
+                block: "Bloque B3: Direccionamiento físico y lógico",
+                question: "En el primer byte de una dirección MAC, ¿qué indica el penúltimo bit (bit U/L - Universal/Local)?",
+                options: [
+                    "Si la dirección es unicast o multicast.",
+                    "Si la dirección es universal (grabada por el fabricante) o local (asignada por el administrador/sistema).",
+                    "Si la tarjeta soporta velocidades de 1 Gb/s o 10 Gb/s.",
+                    "Si el protocolo activo es IPv4 o IPv6."
+                ],
+                answer: 1,
+                explanation: "El bit U/L (Universal/Local) especifica si la MAC es un identificador universal asignado por el IEEE/fabricante (0) o administrado localmente (1)."
+            },
+            {
+                block: "Bloque B3: Direccionamiento físico y lógico",
+                question: "Dada la IP de un equipo 192.168.10.11 con máscara /24 (255.255.255.0), ¿cuál es la dirección de red correspondiente?",
+                options: [
+                    "192.168.10.255",
+                    "192.168.10.0",
+                    "192.168.0.0",
+                    "192.168.10.11"
+                ],
+                answer: 1,
+                explanation: "Aplicando la operación AND a nivel de bits entre la IP y la máscara /24, obtenemos la dirección de red 192.168.10.0."
+            },
+            {
+                block: "Bloque B3: Direccionamiento físico y lógico",
+                question: "¿Cuál de los siguientes rangos corresponde a las direcciones IPv4 privadas definidas en el estándar RFC 1918?",
+                options: [
+                    "8.0.0.0 a 8.255.255.255",
+                    "10.0.0.0/8, 172.16.0.0/12 y 192.168.0.0/16",
+                    "127.0.0.0 a 127.255.255.255",
+                    "224.0.0.0 a 239.255.255.255"
+                ],
+                answer: 1,
+                explanation: "El RFC 1918 reserva los bloques 10.0.0.0/8, 172.16.0.0/12 y 192.168.0.0/16 para uso privado en redes internas sin enrutamiento directo en Internet."
+            },
+            {
+                block: "Bloque B3: Direccionamiento físico y lógico",
+                question: "¿Qué rango de direcciones IP indica que un equipo se encuentra en estado APIPA (Automatic Private IP Addressing) por no recibir respuesta de un servidor DHCP?",
+                options: [
+                    "127.0.0.0/8",
+                    "169.254.0.0/16",
+                    "192.0.2.0/24",
+                    "10.0.0.0/8"
+                ],
+                answer: 1,
+                explanation: "El bloque 169.254.0.0/16 es reservado para autoconfiguración APIPA cuando fallan las peticiones DHCP en la red local."
+            },
+            {
+                block: "Bloque B3: Direccionamiento físico y lógico",
+                question: "¿Cuáles son los cuatro parámetros TCP/IP indispensables que necesita configurar un equipo para comunicarse correctamente con Internet?",
+                options: [
+                    "Dirección IP, Dirección MAC, Puerto y Protocolo",
+                    "Dirección IP, Máscara de subred, Puerta de enlace predeterminada y Servidor DNS",
+                    "Nombre de host, Dominio, Servidor DHCP y Gateway",
+                    "SSID, Contraseña, IP y Máscara"
+                ],
+                answer: 1,
+                explanation: "Para operar en una red con acceso exterior, el host necesita su IP, la máscara para discernir redes, la puerta de enlace para salir y el DNS para resolver nombres."
+            },
+            {
+                block: "Bloque B3: Direccionamiento físico y lógico",
+                question: "¿Qué comando se utiliza en sistemas Windows desde la línea de comandos para ver la configuración IP completa y detallada de los adaptadores?",
+                options: ["ping /all", "ipconfig /all", "netstat -an", "tracert /ip"],
+                answer: 1,
+                explanation: "El comando ipconfig /all en Windows muestra la configuración detallada de red, incluyendo adaptadores físicos y virtuales, MAC y servidores DNS."
+            },
+            {
+                block: "Bloque B3: Direccionamiento físico y lógico",
+                question: "¿Cuál es la función principal del protocolo ARP (Address Resolution Protocol)?",
+                options: [
+                    "Asignar direcciones IP automáticas a los clientes.",
+                    "Resolver o traducir una dirección IP de capa 3 conocida a su correspondiente dirección MAC de capa 2.",
+                    "Verificar el estado de los enlaces físicos de fibra óptica.",
+                    "Traducir nombres de dominio a direcciones IP."
+                ],
+                answer: 1,
+                explanation: "ARP permite descubrir la dirección MAC física de un dispositivo en la red local conociendo previamente su dirección IP."
+            },
+            {
+                block: "Bloque B3: Direccionamiento físico y lógico",
+                question: "¿De qué forma se transmite una petición ARP ('¿Quién tiene la IP X?') dentro de una red de área local?",
+                options: [
+                    "Mediante un paquete unicast dirigido al router.",
+                    "Mediante una trama de difusión (broadcast) dirigida a ff:ff:ff:ff:ff:ff.",
+                    "Mediante una consulta directa al servidor DNS.",
+                    "Mediante un mensaje multicast cifrado."
+                ],
+                answer: 1,
+                explanation: "Como el emisor desconoce la MAC de destino, la petición ARP se lanza en difusión (broadcast) para que llegue a todos los equipos del segmento."
+            },
+            {
+                block: "Bloque B3: Direccionamiento físico y lógico",
+                question: "¿Qué vulnerabilidad clásica de seguridad se aprovecha de que el protocolo ARP acepta respuestas sin verificar si realmente se solicitaron?",
+                options: ["SQL Injection", "ARP Spoofing / Envenenamiento ARP", "Buffer Overflow", "Ataque de denegación de servicio por ICMP"],
+                answer: 1,
+                explanation: "El protocolo ARP carece de autenticación nativa, permitiendo que un atacante envíe respuestas falsas (ARP spoofing) para asociar su MAC a la IP del router o víctima."
+            },
+            {
+                block: "Bloque B3: Direccionamiento físico y lógico",
+                question: "¿Qué comando permite visualizar la caché o tabla ARP en un sistema Windows o en un router Cisco?",
+                options: ["show ip route", "arp -a", "ipconfig /flushdns", "netsh interface show"],
+                answer: 1,
+                explanation: "El comando arp -a (tanto en Windows como en entornos de consola de red) muestra las asociaciones actuales entre direcciones IP y MAC aprendidas."
+            },
+            {
+                block: "Bloque B3: Direccionamiento físico y lógico",
+                question: "Al realizar un diagnóstico por capas mediante comandos, ¿qué verifica específicamente la prueba ping 127.0.0.1?",
+                options: [
+                    "La conexión física con el switch principal.",
+                    "El correcto funcionamiento de la pila de protocolos TCP/IP interna del propio equipo (bucle local).",
+                    "La disponibilidad del servidor DNS externo.",
+                    "La velocidad del enlace de fibra del operador."
+                ],
+                answer: 1,
+                explanation: "La IP 127.0.0.1 es la dirección de bucle local (loopback), y hacerle ping comprueba que la pila TCP/IP del sistema operativo opera correctamente."
+            },
+
+            // --- BLOQUE B4: Subnetting (15 preguntas) ---
+            {
+                block: "Bloque B4: Subnetting",
+                question: "¿Por qué se abandonaron las clases tradicionales de direcciones IPv4 (Clases A, B y C) en favor de CIDR?",
+                options: [
+                    "Porque las clases consumían demasiados recursos de CPU en los switches.",
+                    "Debido al rápido agotamiento de direcciones y al desaprovechamiento masivo de espacio en bloques rígidos.",
+                    "Porque las direcciones MAC dejaron de ser compatibles con IP.",
+                    "Porque obligaban a usar IPv6 obligatoriamente."
+                ],
+                answer: 1,
+                explanation: "El sistema de clases obligaba a asignar bloques sobredimensionados (/8, /16, /24), lo que agotaba rápidamente el espacio IP. CIDR introdujo máscaras flexibles."
+            },
+            {
+                block: "Bloque B4: Subnetting",
+                question: "¿Cuántos hosts útiles proporciona una subred con un prefijo CIDR /26 (255.255.255.192)?",
+                options: ["30 hosts", "62 hosts", "126 hosts", "254 hosts"],
+                answer: 1,
+                explanation: "Un prefijo /26 deja 6 bits para host (2^6 = 64 direcciones totales). Restando la red y el broadcast, quedan 62 hosts útiles."
+            },
+            {
+                block: "Bloque B4: Subnetting",
+                question: "Dada la dirección IP 192.168.10.77/26, ¿cuál es el tamaño del bloque y la dirección de red correspondiente?",
+                options: [
+                    "Bloque de 32, red 192.168.10.64",
+                    "Bloque de 64, red 192.168.10.64",
+                    "Bloque de 128, red 192.168.10.0",
+                    "Bloque de 64, red 192.168.10.128"
+                ],
+                answer: 1,
+                explanation: "La máscara /26 implica bloques de 256 - 192 = 64 direcciones (0, 64, 128, 192). El número 77 cae en el bloque que empieza en 64."
+            },
+            {
+                block: "Bloque B4: Subnetting",
+                question: "En el método FLSM (Fixed Length Subnet Mask), ¿cómo se calcula el número de subredes obtenidas al tomar n bits prestados de la parte de host?",
+                options: ["2^n", "n^2 - 2", "2^n - 2", "32 - n"],
+                answer: 0,
+                explanation: "Al tomar n bits prestados para subredes en FLSM, se generan 2^n subredes independientes."
+            },
+            {
+                block: "Bloque B4: Subnetting",
+                question: "¿Cuál es el principal inconveniente o limitación del método FLSM cuando se aplica a organizaciones reales?",
+                options: [
+                    "Requiere obligatoriamente routers Cisco de gama alta.",
+                    "Desperdicia una gran cantidad de direcciones IP si los departamentos o subredes tienen necesidades de tamaño muy dispares.",
+                    "Solo funciona con direcciones IPv6.",
+                    "No permite configurar puertas de enlace."
+                ],
+                answer: 1,
+                explanation: "Al ser subredes de igual tamaño (FLSM), si un departamento necesita muchos hosts y otro pocos, se desaprovechan direcciones en los bloques pequeños."
+            },
+            {
+                block: "Bloque B4: Subnetting",
+                question: "¿Qué método de direccionamiento avanzado permite dividir una red en subredes de distinto tamaño adaptadas exactamente a los requerimientos de cada área?",
+                options: ["FLSM", "VLSM (Variable Length Subnet Mask)", "NAT estático", "SLAAC"],
+                answer: 1,
+                explanation: "VLSM permite aplicar diferentes máscaras de subred optimizando al máximo el espacio de direcciones según los hosts necesarios en cada segmento."
+            },
+            {
+                block: "Bloque B4: Subnetting",
+                question: "Al planificar un diseño de red utilizando VLSM, ¿cuál es la regla de oro metodológica que debe aplicarse antes de realizar los cálculos?",
+                options: [
+                    "Asignar siempre las subredes de menor a mayor tamaño.",
+                    "Ordenar los requerimientos de las subredes estrictamente de mayor a menor número de hosts.",
+                    "Empezar siempre por la dirección IP .254.",
+                    "Utilizar únicamente prefijos /30 en toda la empresa."
+                ],
+                answer: 1,
+                explanation: "Se debe ordenar de mayor a menor número de hosts para asignar primero los bloques grandes y evitar que los pequeños fragmenten el espacio impidiendo alojar a los grandes."
+            },
+            {
+                block: "Bloque B4: Subnetting",
+                question: "¿Qué prefijo de máscara CIDR se utiliza estándar y eficientemente para un enlace punto a punto entre dos routers que requiere exactamente 2 direcciones utilizables?",
+                options: ["/24", "/28", "/30", "/32"],
+                answer: 2,
+                explanation: "Un prefijo /30 deja 2 bits para host (2^2 = 4 direcciones: red, 2 hosts útiles y broadcast), ideal para enlaces punto a punto de 2 dispositivos."
+            },
+            {
+                block: "Bloque B4: Subnetting",
+                question: "Si se configura una subred con un prefijo /27, ¿cuántos bits quedan disponibles para los hosts y cuántos hosts útiles proporciona?",
+                options: [
+                    "6 bits de host y 62 útiles",
+                    "5 bits de host y 30 útiles",
+                    "4 bits de host y 14 útiles",
+                    "3 bits de host y 6 útiles"
+                ],
+                answer: 1,
+                explanation: "Con un prefijo /27 quedan 32 - 27 = 5 bits para hosts, lo que da 2^5 - 2 = 30 direcciones útiles de host."
+            },
+            {
+                block: "Bloque B4: Subnetting",
+                question: "¿Qué utilidad o comando en entornos Linux permite calcular rápidamente redes, rangos utilizables y broadcast a partir de una IP y su prefijo?",
+                options: ["ipcalc", "route -n", "netstat", "arping"],
+                answer: 0,
+                explanation: "Herramientas como ipcalc o sipcalc permiten verificar de forma automatizada redes, rangos de hosts y máscaras."
+            },
+            {
+                block: "Bloque B4: Subnetting",
+                question: "¿Qué objetivo persigue el 'resumen de rutas' (route summarization) en redes IP?",
+                options: [
+                    "Aumentar el número de direcciones MAC de los equipos.",
+                    "Agrupar múltiples rutas de subredes contiguas en una única entrada con un prefijo menor para simplificar las tablas de enrutamiento.",
+                    "Cifrar las tramas de la capa de enlace.",
+                    "Evitar que se utilicen servidores DNS."
+                ],
+                answer: 1,
+                explanation: "El resumen de rutas combina varias subredes menores en un bloque mayor resumido, reduciendo el tamaño de las tablas de encaminamiento en los routers."
+            },
+            {
+                block: "Bloque B4: Subnetting",
+                question: "¿Qué ocurre en una red si por error se configura a un equipo una dirección IP que coincide exactamente con la dirección de red o de difusión (broadcast)?",
+                options: [
+                    "El equipo funciona a máxima velocidad.",
+                    "El equipo experimenta fallos graves de comunicación y no opera correctamente en la red.",
+                    "El sistema operativo bloquea la tarjeta permanentemente.",
+                    "Se activa el protocolo DHCP automáticamente."
+                ],
+                answer: 1,
+                explanation: "Las direcciones de red y de broadcast están reservadas para funciones estructurales del segmento y no pueden asignarse a interfaces de host individuales."
+            },
+            {
+                block: "Bloque B4: Subnetting",
+                question: "Si un equipo puede comunicarse perfectamente con todos los ordenadores de su misma subred pero es incapaz de alcanzar ningún destino exterior, ¿qué fallo de configuración es el más probable?",
+                options: [
+                    "La dirección MAC está duplicada.",
+                    "La puerta de enlace predeterminada está ausente o mal configurada.",
+                    "El cable de red es de categoría inferior.",
+                    "La dirección IP es un número impar."
+                ],
+                answer: 1,
+                explanation: "El tráfico local se resuelve directamente mediante ARP y la máscara, pero para salir a otras redes se requiere imperativamente una puerta de enlace (gateway) válida."
+            },
+            {
+                block: "Bloque B4: Subnetting",
+                question: "¿Qué síntoma provoca en una instalación de red que dos subredes diferentes estén 'solapadas' (overlapping subnets)?",
+                options: [
+                    "Un incremento notable del ancho de banda disponible.",
+                    "Conflictos graves de direccionamiento, pérdida de paquetes y fallo de comunicación imprevisible entre los equipos afectados.",
+                    "La sincronización automática de relojes en los routers.",
+                    "La conversión automática de IPv4 a IPv6."
+                ],
+                answer: 1,
+                explanation: "El solapamiento de subredes genera ambigüedad en las tablas de encaminamiento y en la pertenencia a los segmentos, rompiendo la conectividad."
+            },
+            {
+                block: "Bloque B4: Subnetting",
+                question: "Al realizar un diseño VLSM, ¿qué consecuencia tiene asignar las subredes comenzando por las más pequeñas en lugar de por las mayores?",
+                options: [
+                    "Se ahorra memoria RAM en el switch.",
+                    "Los bloques pequeños pueden fragmentar el espacio disponible de modo que la subred grande posterior no quepa en el bloque contiguo.",
+                    "Se duplica el número de direcciones IP útiles.",
+                    "No afecta en absoluto al resultado."
+                ],
+                answer: 1,
+                explanation: "Si se asignan primero las pequeñas, estas ocupan los puntos de inicio de los bloques, impidiendo ubicar de forma contigua los bloques grandes requeridos."
+            },
+
+            // --- BLOQUE B5: Adaptadores de red (15 preguntas) ---
+            {
+                block: "Bloque B5: Adaptadores de red",
+                question: "¿Cuál es la función principal del controlador (driver) de un adaptador de red?",
+                options: [
+                    "Amplificar la señal de radiofrecuencia Wi-Fi.",
+                    "Permitir al sistema operativo reconocer, gestionar y comunicarse correctamente con el hardware del adaptador.",
+                    "Asignar automáticamente la dirección IP pública del operador.",
+                    "Sustituir la dirección MAC en caso de avería."
+                ],
+                answer: 1,
+                explanation: "Sin el controlador (driver) adecuado, el sistema operativo no puede interactuar ni enviar datos a través del controlador físico de red."
+            },
+            {
+                block: "Bloque B5: Adaptadores de red",
+                question: "En sistemas operativos Debian, ¿qué paquete adicional es frecuentemente necesario instalar para que funcionen ciertos adaptadores inalámbricos o de red con controladores propietarios?",
+                options: ["build-essential", "firmware-linux-nonfree", "apache2", "iptables"],
+                answer: 1,
+                explanation: "El paquete firmware-linux-nonfree incluye los firmwares cerrados o privativos necesarios para numerosos controladores de hardware de red en Linux."
+            },
+            {
+                block: "Bloque B5: Adaptadores de red",
+                question: "En Linux moderno, al listar las interfaces con ip -br link, ¿qué indica habitualmente que el nombre de una interfaz empiece por el prefijo en o wl?",
+                options: [
+                    "en indica interfaz de fibra y wl interfaz de cobre.",
+                    "en indica Ethernet (cableada) y wl indica Wireless (inalámbrica).",
+                    "en indica entrada principal y wl bucle local.",
+                    "Son nombres aleatorios sin significado técnico."
+                ],
+                answer: 1,
+                explanation: "La nomenclatura predecible de interfaces de Linux utiliza en para Ethernet y wl para Wireless, seguido de su ubicación en el bus."
+            },
+            {
+                block: "Bloque B5: Adaptadores de red",
+                question: "¿Qué representa la interfaz lo (loopback) presente en los sistemas operativos de red?",
+                options: [
+                    "Una tarjeta de red física conectada al router principal.",
+                    "Un adaptador virtual de bucle local (127.0.0.1) que permite al equipo comunicarse consigo mismo.",
+                    "El puerto de consola serie del sistema.",
+                    "Una conexión de fibra óptica externa."
+                ],
+                answer: 1,
+                explanation: "La interfaz lo es un dispositivo virtual interno que enruta el tráfico hacia el propio equipo, fundamental para pruebas locales."
+            },
+            {
+                block: "Bloque B5: Adaptadores de red",
+                question: "¿Qué cmdlet de PowerShell en Windows permite listar de forma detallada los adaptadores de red, su estado, descripción y velocidad de enlace?",
+                options: ["Get-Process", "Get-NetAdapter", "Show-NetIPConfiguration", "ipconfig /all"],
+                answer: 1,
+                explanation: "Get-NetAdapter es el comando nativo de PowerShell para consultar las propiedades y el estado físico/virtual de los adaptadores en Windows."
+            },
+            {
+                block: "Bloque B5: Adaptadores de red",
+                question: "¿Qué precaución fundamental se debe tener antes de modificar la dirección IP estática de un servidor al que se accede en remoto (por SSH o Escritorio Remoto)?",
+                options: [
+                    "Reiniciar el ordenador tres veces seguidas.",
+                    "Realizar el cambio desde la consola o terminal local del equipo para evitar quedarse bloqueado y perder el acceso remoto.",
+                    "Apagar el switch principal de la oficina.",
+                    "Desactivar el firewall de Windows."
+                ],
+                answer: 1,
+                explanation: "Cambiar la IP de gestión en una sesión remota corta instantáneamente la conexión, por lo que debe hacerse en local o con scripts de respaldo."
+            },
+            {
+                block: "Bloque B5: Adaptadores de red",
+                question: "¿Qué cmdlet de PowerShell se utiliza en Windows para configurar una dirección IP estática y su máscara en un adaptador Ethernet?",
+                options: [
+                    "Set-IPAddressStatic",
+                    "New-NetIPAddress",
+                    "Add-AdapterConfig",
+                    "Config-NetworkInterface"
+                ],
+                answer: 1,
+                explanation: "El cmdlet New-NetIPAddress (junto con parámetros como -InterfaceAlias, -IPAddress y -PrefixLength) permite fijar una IP estática en Windows."
+            },
+            {
+                block: "Bloque B5: Adaptadores de red",
+                question: "¿Qué comando clásico de Windows (netsh) permite devolver un adaptador de red a su estado original de configuración automática mediante DHCP?",
+                options: [
+                    "netsh interface ipv4 set address name=Ethernet source=dhcp",
+                    "netsh dhcp reset all",
+                    "netsh wlan refresh",
+                    "netsh ip set automatic"
+                ],
+                answer: 0,
+                explanation: "El comando netsh interface ipv4 set address name=... source=dhcp restablece la interfaz al modo de obtención automática por DHCP."
+            },
+            {
+                block: "Bloque B5: Adaptadores de red",
+                question: "En distribuciones Debian que emplean el gestor clásico ifupdown, ¿en qué archivo de configuración se establecen los parámetros estáticos de las interfaces de red?",
+                options: ["/etc/resolv.conf", "/etc/network/interfaces", "/etc/dhcp/dhcpd.conf", "/etc/netplan/config.yaml"],
+                answer: 1,
+                explanation: "El fichero /etc/network/interfaces es el archivo central de configuración para ifupdown en servidores Debian tradicionales."
+            },
+            {
+                block: "Bloque B5: Adaptadores de red",
+                question: "¿Qué utilidad proporciona el parámetro --no-act al ejecutar ifup --no-act eth0 en un sistema Debian?",
+                options: [
+                    "Reinicia el adaptador de forma forzosa.",
+                    "Muestra exactamente los comandos que ejecutaría el sistema sin llegar a aplicarlos realmente, permitiendo validar errores.",
+                    "Desactiva permanentemente la tarjeta de red.",
+                    "Comprueba la velocidad de la fibra óptica."
+                ],
+                answer: 1,
+                explanation: "El parámetro --no-act simula la activación y muestra las órdenes subyacentes (ip addr add, etc.) para verificar la sintaxis del archivo sin alterar el sistema."
+            },
+            {
+                block: "Bloque B5: Adaptadores de red",
+                question: "¿Cuáles son los dos sistemas principales de gestión de red utilizados habitualmente en Debian según se trate de un servidor o de un entorno de escritorio?",
+                options: [
+                    "Windows Firewall y iptables",
+                    "ifupdown (ficheros) para servidores y NetworkManager (nmcli) para escritorios y portátiles",
+                    "Systemd-networkd y NetBIOS",
+                    "Cisco IOS y Junos"
+                ],
+                answer: 1,
+                explanation: "Los servidores suelen usar ifupdown mediante /etc/network/interfaces, mientras que los escritorios emplean NetworkManager y la herramienta nmcli."
+            },
+            {
+                block: "Bloque B5: Adaptadores de red",
+                question: "Al utilizar nmcli en NetworkManager, ¿qué comando se emplea para aplicar de forma efectiva los cambios realizados en un perfil de conexión?",
+                options: [
+                    "nmcli device restart",
+                    "nmcli connection up <nombre>",
+                    "nmcli apply profile",
+                    "nmcli net reload"
+                ],
+                answer: 1,
+                explanation: "Modificar un perfil con nmcli connection modify solo guarda los cambios; para aplicarlos en la interfaz se debe ejecutar nmcli connection up <nombre>."
+            },
+            {
+                block: "Bloque B5: Adaptadores de red",
+                question: "Al realizar comprobaciones de conectividad tras configurar un adaptador, ¿cuál es el orden lógico recomendado para ejecutar las pruebas de ping?",
+                options: [
+                    "Primero Internet, luego el router y por último el equipo local.",
+                    "De dentro hacia fuera: bucle local (127.0.0.1), propia IP, equipo vecino de la red, puerta de enlace y finalmente destino exterior.",
+                    "Indiferente, cualquier orden es válido.",
+                    "Primero resolver nombres DNS y luego verificar el cable físico."
+                ],
+                answer: 1,
+                explanation: "El diagnóstico estructurado avanza desde las capas internas (loopback y propia tarjeta) hacia el exterior (gateway e internet) para aislar dónde falla."
+            },
+            {
+                block: "Bloque B5: Adaptadores de red",
+                question: "¿Qué indica típicamente un valor de TTL (Time To Live) de 64 en una respuesta de ping exitosa dentro de una red local?",
+                options: [
+                    "Que el paquete ha cruzado más de 64 routers internacionales.",
+                    "Que la respuesta proviene de un sistema cercano (como la red local o sistemas próximos) sin haber sufrido demasiados saltos.",
+                    "Que el cable de red tiene una longitud superior a 64 metros.",
+                    "Que la tarjeta de red está defectuosa."
+                ],
+                answer: 1,
+                explanation: "El TTL decrece con cada salto de router. Un valor cercano al inicial del sistema (como 64 en Linux) denota que el destino está en la red local o a muy pocos saltos."
+            },
+            {
+                block: "Bloque B5: Adaptadores de red",
+                question: "¿Qué síntoma presenta habitualmente un adaptador de red en el sistema operativo si no se ha instalado el controlador (driver) correcto?",
+                options: [
+                    "Funciona a una velocidad de 10 Gb/s automáticamente.",
+                    "El adaptador no aparece listado en el sistema o se muestra como dispositivo desconocido sin enlace.",
+                    "Se conecta exclusivamente a redes IPv6.",
+                    "Emite alertas sonoras continuas."
+                ],
+                answer: 1,
+                explanation: "Sin el driver correspondiente, el S.O. no puede pilotar el chipset del adaptador, por lo que este no se muestra como interfaz de red operativa."
+            },
+
+            // --- BLOQUE B6: WiFi y su seguridad (15 preguntas) ---
+            {
+                block: "Bloque B6: WiFi y su seguridad",
+                question: "¿Qué elementos principales componen una red inalámbrica IEEE 802.11 según la arquitectura estándar?",
+                options: [
+                    "Switch troncal, router de borde y fibra monomodo",
+                    "Estación (cliente), punto de acceso (AP) y router inalámbrico",
+                    "Servidor RADIUS, cable coaxial y repetidor pasivo",
+                    "Tarjeta SIM, antena parabólica y satélite"
+                ],
+                answer: 1,
+                explanation: "Los componentes básicos de una red inalámbrica son las estaciones (clientes), los puntos de acceso (AP) que enlazan con la red cableada y los routers."
+            },
+            {
+                block: "Bloque B6: WiFi y su seguridad",
+                question: "¿Qué mecanismo de acceso al medio utiliza la tecnología Wi-Fi para gestionar el canal compartido y evitar colisiones entre estaciones?",
+                options: ["CSMA/CD", "CSMA/CA (Carrier Sense Multiple Access with Collision Avoidance)", "Token Ring", "Polling secuencial"],
+                answer: 1,
+                explanation: "A diferencia del cable (CSMA/CD), el aire utiliza CSMA/CA (evitación de colisiones), ya que un emisor no puede escuchar colisiones mientras transmite."
+            },
+            {
+                block: "Bloque B6: WiFi y su seguridad",
+                question: "¿Por qué motivo el rendimiento real de una red Wi-Fi suele ser inferior a su velocidad teórica máxima anunciada?",
+                options: [
+                    "Porque las direcciones MAC reducen el voltaje.",
+                    "Porque es un medio compartido, afectado por distancia, interferencias, paredes y porque el cliente más lento ralentiza el canal.",
+                    "Porque los cables UTP limitan las ondas de radio.",
+                    "Porque el protocolo DHCP bloquea los paquetes."
+                ],
+                answer: 1,
+                explanation: "El medio aéreo es compartido y degradado por la distancia, obstáculos y el fenómeno donde el dispositivo más lento acapara más tiempo de transmisión."
+            },
+            {
+                block: "Bloque B6: WiFi y su seguridad",
+                question: "¿Qué comando permite visualizar en Windows las redes Wi-Fi del entorno junto con su BSSID, canal, tipo de autenticación y cifrado?",
+                options: ["ipconfig /wifi", "netsh wlan show networks mode=bssid", "ping -w wireless", "arp -w"],
+                answer: 1,
+                explanation: "El comando netsh wlan show networks mode=bssid muestra los puntos de acceso detectados, canales, señales y protocolos de seguridad."
+            },
+            {
+                block: "Bloque B6: WiFi y su seguridad",
+                question: "En la seguridad inalámbrica, ¿qué diferencia fundamental existe entre autenticación y cifrado?",
+                options: [
+                    "Son exactamente el mismo proceso matemático.",
+                    "La autenticación determina quién tiene permiso para entrar a la red, mientras que el cifrado protege la confidencialidad de las tramas que viajan por el aire.",
+                    "El cifrado es para redes abiertas y la autenticación para cables.",
+                    "La autenticación se realiza en la capa física y el cifrado en la capa de aplicación."
+                ],
+                answer: 1,
+                explanation: "La autenticación valida la identidad del cliente (acceso), y el cifrado cifra el contenido de los datos para que nadie que escuche el aire pueda leerlos."
+            },
+            {
+                block: "Bloque B6: WiFi y su seguridad",
+                question: "¿Por qué el protocolo WEP (Wired Equivalent Privacy) está totalmente obsoleto e inseguro?",
+                options: [
+                    "Utiliza claves de 4096 bits imposibles de procesar.",
+                    "Usa una clave fija compartida para todos, un vector de inicialización (IV) muy corto de 24 bits que se repite y un CRC32 no criptográfico.",
+                    "Requiere servidores RADIUS obligatoriamente.",
+                    "Solo funciona con fibra óptica."
+                ],
+                answer: 1,
+                explanation: "WEP tiene graves fallos de diseño criptográfico: el IV de 24 bits se reutiliza pronto y permite deducir la clave estática en pocos minutos mediante captura de tráfico."
+            },
+            {
+                block: "Bloque B6: WiFi y su seguridad",
+                question: "¿Qué gran avance introdujo WPA frente a WEP en la gestión de claves de cifrado?",
+                options: [
+                    "Obligó a usar cables de categoría 8.",
+                    "La contraseña común solo autentica, y al conectarse se negocia una clave de sesión única y dinámica por cada cliente.",
+                    "Eliminó por completo el uso de contraseñas.",
+                    "Impidió que los routers emitiesen ondas."
+                ],
+                answer: 1,
+                explanation: "WPA introdujo claves de sesión dinámicas y únicas por cliente, evitando que todos usen la misma clave estática de cifrado de datos como en WEP."
+            },
+            {
+                block: "Bloque B6: WiFi y su seguridad",
+                question: "¿Cómo se denomina el proceso de 4 mensajes (4-way handshake) en WPA2 y cuál es su objetivo principal?",
+                options: [
+                    "Protocolo ARP inalámbrico.",
+                    "Un intercambio que permite al cliente y al AP confirmar que conocen la clave maestra y derivar una clave de sesión segura (PTK) sin transmitir la contraseña.",
+                    "El sistema de asignación de IP por DHCP.",
+                    "El testeo de velocidad del proveedor."
+                ],
+                answer: 1,
+                explanation: "El 4-way handshake genera la clave temporal de cifrado (PTK) de forma segura a ambos lados mediante un intercambio de números aleatorios (Nonces) y MIC."
+            },
+            {
+                block: "Bloque B6: WiFi y su seguridad",
+                question: "¿Qué algoritmo de cifrado robusto incorporó WPA2 para sustituir al vulnerable RC4 con TKIP de WPA original?",
+                options: ["DES", "AES con CCMP", "MD5", "RSA de 2048 bits"],
+                answer: 1,
+                explanation: "WPA2 adoptó el estándar de cifrado avanzado AES operando en modo CCMP, ofreciendo una alta seguridad frente a los ataques a TKIP/RC4."
+            },
+            {
+                block: "Bloque B6: WiFi y su seguridad",
+                question: "¿Qué ventaja principal aporta WPA3-Personal mediante el protocolo SAE (Simultaneous Authentication of Equals)?",
+                options: [
+                    "Permite conectar dispositivos sin antena.",
+                    "Evita que un atacante pueda capturar el saludo inicial (handshake) para realizar ataques offline de diccionario o fuerza bruta contra la contraseña.",
+                    "Aumenta el alcance de la red Wi-Fi a 5 kilómetros.",
+                    "Sustituye las direcciones IP por nombres de dominio."
+                ],
+                answer: 1,
+                explanation: "SAE (Dragonfly) en WPA3 impide los ataques de fuerza bruta fuera de línea, ya que cada intento de adivinar la clave requiere interactuar activamente con el AP."
+            },
+            {
+                block: "Bloque B6: WiFi y su seguridad",
+                question: "¿Cuál es la diferencia fundamental entre WPA-Personal (PSK/SAE) y WPA-Enterprise (802.1X)?",
+                options: [
+                    "Personal usa una clave compartida idéntica para todos los usuarios, mientras que Enterprise autentica a cada persona con sus propias credenciales mediante un servidor RADIUS.",
+                    "Enterprise solo funciona con cables de cobre.",
+                    "Personal requiere certificados digitales obligatorios y Enterprise no.",
+                    "No hay diferencias de seguridad."
+                ],
+                answer: 0,
+                explanation: "En entornos corporativos (Enterprise), se emplea 802.1X para que cada empleado tenga credenciales independientes, facilitando dar de baja usuarios sin cambiar la clave global."
+            },
+            {
+                block: "Bloque B6: WiFi y su seguridad",
+                question: "En una arquitectura de autenticación 802.1X, ¿cuáles son los tres roles principales que intervienen?",
+                options: [
+                    "Router, Switch y Hub",
+                    "Suplicante (cliente), Autenticador (punto de acceso) y Servidor de autenticación (RADIUS)",
+                    "Cliente DHCP, Servidor DNS y Gateway",
+                    "Emisor, Receptor y Repetidor"
+                ],
+                answer: 1,
+                explanation: "802.1X define al cliente como Suplicante, al AP como Autenticador (que retransmite) y al servidor RADIUS como Servidor de Autenticación que valida las credenciales."
+            },
+            {
+                block: "Bloque B6: WiFi y su seguridad",
+                question: "¿A través de qué protocolo y puerto estándar se comunica habitualmente el punto de acceso (autenticador) con el servidor RADIUS?",
+                options: [
+                    "TCP en el puerto 80",
+                    "UDP a través del puerto 1812 (para autenticación)",
+                    "ICMP en el puerto 0",
+                    "FTP en el puerto 21"
+                ],
+                answer: 1,
+                explanation: "El protocolo RADIUS opera tradicionalmente sobre UDP utilizando el puerto 1812 para autenticación (y 1813 para contabilidad)."
+            },
+            {
+                block: "Bloque B6: WiFi y su seguridad",
+                question: "¿Qué utilidad principal tiene la herramienta de diagnóstico radtest en servidores RADIUS como FreeRADIUS?",
+                options: [
+                    "Comprobar la velocidad de descarga de archivos grandes.",
+                    "Simular peticiones de autenticación desde la línea de comandos para verificar usuarios, contraseñas y secretos compartidos antes de configurar los puntos de acceso.",
+                    "Medir la señal de radiofrecuencia del aire.",
+                    "Configurar direcciones IP estáticas en Debian."
+                ],
+                answer: 1,
+                explanation: "radtest actúa como un cliente RADIUS sintético para probar contra el servidor si un usuario es aceptado (Access-Accept) o rechazado (Access-Reject)."
+            },
+            {
+                block: "Bloque B6: WiFi y su seguridad",
+                question: "¿Qué medida de seguridad aplicada en redes Wi-Fi se considera completamente ineficaz para impedir el acceso no autorizado de intrusos?",
+                options: [
+                    "Utilizar WPA3-Enterprise con certificados.",
+                    "Ocultar el SSID (nombre de red) o realizar filtrado exclusivo por direcciones MAC.",
+                    "Establecer contraseñas robustas de más de 16 caracteres.",
+                    "Desactivar el protocolo WPS."
+                ],
+                answer: 1,
+                explanation: "Ocultar el SSID o filtrar por MAC no aporta seguridad real, ya que el nombre de red y las MAC se descubren fácilmente escuchando las tramas de gestión en el aire."
+            }
+        ];
+
+        let currentIndex = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+
+        function loadQuestion(index) {
+            const q = quizData[index];
+            const total = quizData.length;
+
+            // Actualizar textos de progreso y bloque
+            document.getElementById('block-badge').textContent = q.block;
+            document.getElementById('progress-text').textContent = `Pregunta ${index + 1} de ${total}`;
+            document.getElementById('progress-bar').style.width = `${((index + 1) / total) * 100}%`;
+            document.getElementById('question-text').textContent = `${index + 1}. ${q.question}`;
+
+            // Generar botones de opciones
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            const answeredChoice = userAnswers[index];
+            const isAnswered = answeredChoice !== null;
+
+            q.options.forEach((optText, optIdx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'option-btn w-full text-left p-4 rounded-xl border border-slate-200 text-sm md:text-base flex items-start gap-3';
+                btn.disabled = isAnswered;
+
+                // Aplicar colores si ya fue respondida
+                if (isAnswered) {
+                    if (optIdx === q.answer) {
+                        btn.classList.add('correct-ans');
+                    } else if (optIdx === answeredChoice) {
+                        btn.classList.add('incorrect-ans');
+                    } else {
+                        btn.classList.add('opacity-60');
+                    }
+                } else {
+                    btn.onclick = () => selectOption(optIdx);
+                }
+
+                const letter = String.fromCharCode(65 + optIdx); // A, B, C, D
+                btn.innerHTML = `
+                    <span class="font-bold text-slate-500">${letter})</span>
+                    <span>${optText}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            // Mostrar u ocultar caja de feedback
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackExp = document.getElementById('feedback-explanation');
+
+            if (isAnswered) {
+                feedbackBox.classList.remove('hidden');
+                if (answeredChoice === q.answer) {
+                    feedbackBox.className = 'mt-6 p-4 rounded-xl text-sm leading-relaxed border bg-emerald-50 border-emerald-200 text-emerald-900';
+                    feedbackTitle.textContent = '¡Respuesta Correcta!';
+                } else {
+                    feedbackBox.className = 'mt-6 p-4 rounded-xl text-sm leading-relaxed border bg-rose-50 border-rose-200 text-rose-900';
+                    feedbackTitle.textContent = 'Respuesta Incorrecta';
+                }
+                feedbackExp.textContent = q.explanation;
+            } else {
+                feedbackBox.classList.add('hidden');
+            }
+
+            // Actualizar estado de botones Anterior / Siguiente
+            document.getElementById('prev-btn').disabled = (index === 0);
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.textContent = (index === total - 1) ? 'Ver Resultados →' : 'Siguiente →';
+        }
+
+        function selectOption(selectedIdx) {
+            if (userAnswers[currentIndex] !== null) return; // Evitar doble respuesta
+            userAnswers[currentIndex] = selectedIdx;
+            updateStats();
+            loadQuestion(currentIndex);
+        }
+
+        function updateStats() {
+            let hits = 0;
+            let misses = 0;
+            userAnswers.forEach((ans, idx) => {
+                if (ans !== null) {
+                    if (ans === quizData[idx].answer) hits++;
+                    else misses++;
+                }
+            });
+            document.getElementById('score-display').textContent = hits;
+            document.getElementById('errors-display').textContent = misses;
+        }
+
+        function nextQuestion() {
+            if (currentIndex < quizData.length - 1) {
+                currentIndex++;
+                loadQuestion(currentIndex);
+            } else {
+                showSummary();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                loadQuestion(currentIndex);
+            }
+        }
+
+        function showSummary() {
+            let hits = 0;
+            let misses = 0;
+            userAnswers.forEach((ans, idx) => {
+                if (ans !== null) {
+                    if (ans === quizData[idx].answer) hits++;
+                    else misses++;
+                }
+            });
+
+            const grade = ((hits / quizData.length) * 10).toFixed(2);
+            document.getElementById('final-grade').textContent = grade;
+            document.getElementById('final-hits').textContent = hits;
+            document.getElementById('final-misses').textContent = misses;
+
+            document.getElementById('quiz-card').classList.add('hidden');
+            document.getElementById('summary-card').classList.remove('hidden');
+        }
+
+        function reviewQuiz() {
+            currentIndex = 0;
+            document.getElementById('summary-card').classList.add('hidden');
+            document.getElementById('quiz-card').classList.remove('hidden');
+            loadQuestion(currentIndex);
+        }
+
+        function restartQuiz() {
+            userAnswers = new Array(quizData.length).fill(null);
+            currentIndex = 0;
+            updateStats();
+            document.getElementById('summary-card').classList.add('hidden');
+            document.getElementById('quiz-card').classList.remove('hidden');
+            loadQuestion(currentIndex);
+        }
+
+        window.onload = () => loadQuestion(0);
+    </script>
+</body>
+</html>
