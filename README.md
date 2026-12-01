@@ -1,2 +1,2 @@
-# tspestudio
-Web con cuestionario para estudiar TSP ASIR1A
+# estudios
+Web para estudiar temas de ASIR1A
