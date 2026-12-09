@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Guía interactiva de gramática inglesa: unidades 1 y 2.">
+    <title>Guía de gramática inglesa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-800">
+    <main class="mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-5 py-12 sm:px-8">
+        <div class="mb-10 text-center">
+            <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-600 to-emerald-500 text-2xl font-extrabold text-white shadow-md">
+                G
+            </div>
+            <h1 class="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Guía de gramática inglesa</h1>
+            <p class="mt-3 text-base text-slate-600 sm:text-lg">Elige una unidad para estudiar sin mezclar contenidos.</p>
+        </div>
+
+        <section class="grid gap-5 md:grid-cols-2" aria-label="Unidades disponibles">
+            <a href="unit-1-present-tenses-connectors.html" class="group rounded-3xl border border-indigo-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-indigo-400 hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-indigo-200">
+                <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-sm font-extrabold text-white">U1</div>
+                <p class="text-xs font-bold uppercase tracking-widest text-indigo-600">Unit 1</p>
+                <h2 class="mt-2 text-2xl font-extrabold text-indigo-950">Present Tenses + Connectors</h2>
+                <p class="mt-3 text-sm leading-6 text-slate-600">Present Simple, Continuous y Perfect, comparativa de presentes y conectores.</p>
+                <span class="mt-6 inline-flex items-center gap-2 font-bold text-indigo-700">Abrir Unit 1 <span aria-hidden="true">→</span></span>
+            </a>
+
+            <a href="unit-2-past-tenses-wh-words.html" class="group rounded-3xl border border-emerald-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-emerald-400 hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-emerald-200">
+                <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-600 text-sm font-extrabold text-white">U2</div>
+                <p class="text-xs font-bold uppercase tracking-widest text-emerald-600">Unit 2</p>
+                <h2 class="mt-2 text-2xl font-extrabold text-emerald-950">Past Tenses + WH-Words</h2>
+                <p class="mt-3 text-sm leading-6 text-slate-600">WH-Words, Past Simple, Continuous y Perfect, con comparativa de pasados.</p>
+                <span class="mt-6 inline-flex items-center gap-2 font-bold text-emerald-700">Abrir Unit 2 <span aria-hidden="true">→</span></span>
+            </a>
+        </section>
+
+        <p class="mt-10 text-center text-xs text-slate-500">Incluye buscador y modo repaso en cada unidad.</p>
+    </main>
+</body>
+</html>

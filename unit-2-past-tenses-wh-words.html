@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grammar • Unit 2 | Guía interactiva</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        unit1: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        },
+                        unit2: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para el Modo Repaso (Blur/Ocultar) */
+        .study-blur {
+            filter: blur(6px);
+            user-select: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            background-color: rgba(148, 163, 184, 0.25);
+            border-radius: 6px;
+            padding: 1px 6px;
+            position: relative;
+        }
+        .study-blur:hover {
+            filter: blur(3px);
+            background-color: rgba(148, 163, 184, 0.35);
+        }
+        .study-blur.revealed {
+            filter: none;
+            user-select: auto;
+            background-color: transparent;
+            padding: 0;
+        }
+        /* Ocultar scrollbar en navegación horizontal móvil */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Barra Superior Fija -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                
+                <!-- Logo y Título -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white font-bold text-lg shadow-sm">
+                            G
+                        </div>
+                        <div>
+                            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-none">
+                                Grammar • Unit 2
+                            </h1>
+                            <p class="text-xs text-slate-500 mt-1 font-medium">
+                                Past Tenses • WH-Words
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controles: Buscador y Modo Repaso -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <!-- Buscador Instantáneo -->
+                    <div class="relative flex-1 sm:w-64">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </span>
+                        <input 
+                            type="text" 
+                            id="searchInput" 
+                            placeholder="Buscar regla, conector, señal..." 
+                            class="w-full pl-9 pr-8 py-1.5 text-sm bg-slate-100 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
+                        >
+                        <button id="clearSearch" class="hidden absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+
+                    <!-- Botón Modo Repaso -->
+                    <div class="relative inline-block">
+                        <button 
+                            id="studyModeBtn" 
+                            onclick="toggleStudyMenu()"
+                            class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-sm transition cursor-pointer"
+                        >
+                            <svg id="eyeIcon" class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            <span id="studyModeLabel">Modo Repaso: OFF</span>
+                        </button>
+                        
+                        <!-- Menú desplegable de Modo Repaso -->
+                        <div id="studyMenu" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-50">
+                            <p class="px-3 py-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wider">Ocultar para practicar</p>
+                            <button onclick="setStudyMode('off')" class="w-full text-left px-3 py-2 text-sm rounded-xl hover:bg-slate-100 flex items-center justify-between font-medium text-slate-700">
+                                <span>Desactivado (Ver todo)</span>
+                                <span id="check-off" class="text-indigo-600 font-bold">✓</span>
+                            </button>
+                            <button onclick="setStudyMode('examples')" class="w-full text-left px-3 py-2 text-sm rounded-xl hover:bg-slate-100 flex items-center justify-between font-medium text-slate-700">
+                                <span>Ocultar Ejemplos</span>
+                                <span id="check-examples" class="hidden text-indigo-600 font-bold">✓</span>
+                            </button>
+                            <button onclick="setStudyMode('structures')" class="w-full text-left px-3 py-2 text-sm rounded-xl hover:bg-slate-100 flex items-center justify-between font-medium text-slate-700">
+                                <span>Ocultar Estructuras / Reglas</span>
+                                <span id="check-structures" class="hidden text-indigo-600 font-bold">✓</span>
+                            </button>
+                            <div class="border-t border-slate-100 my-1"></div>
+                            <button onclick="revealAll()" class="w-full text-left px-3 py-2 text-xs rounded-xl text-indigo-600 hover:bg-indigo-50 font-semibold">
+                                Revelar todo temporalmente
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 pt-1 border-t border-slate-100">
+                <nav id="subnav" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" aria-label="Apartados de la unidad">
+                    <button onclick="selectSection('all')" data-nav="all" class="nav-pill active shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-white transition">Todo</button>
+                    <button onclick="selectSection('sec-2-1')" data-nav="sec-2-1" data-unit="unit2" class="nav-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">2.1 WH-Words</button><button onclick="selectSection('sec-2-2')" data-nav="sec-2-2" data-unit="unit2" class="nav-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">2.2 Past Simple</button><button onclick="selectSection('sec-2-3')" data-nav="sec-2-3" data-unit="unit2" class="nav-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">2.3 Past Cont.</button><button onclick="selectSection('sec-2-4')" data-nav="sec-2-4" data-unit="unit2" class="nav-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">2.4 Past Perfect</button><button onclick="selectSection('sec-2-5')" data-nav="sec-2-5" data-unit="unit2" class="nav-pill shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">2.5 Los 3 pasados</button>
+                </nav>
+                <a href="unit-1-present-tenses-connectors.html" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Ir a Unit 1 →</a>
+            </div>        </div>
+    </header>
+
+    <!-- Banner Informativo del Modo Repaso (Visible solo cuando está activo) -->
+    <div id="studyBanner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-xs sm:text-sm text-amber-900 font-medium">
+        <span>🧠 <strong>Modo Repaso activo:</strong> Haz clic sobre cualquier elemento difuminado para comprobar tu respuesta.</span>
+    </div>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-10">
+
+        <!-- Estado vacío para búsqueda -->
+        <div id="emptySearchState" class="hidden text-center py-16 bg-white rounded-3xl border border-slate-200 shadow-sm">
+            <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-800">No se encontraron coincidencias</h3>
+            <p class="text-sm text-slate-500 mt-1">Prueba con otra palabra clave (ej. "always", "although", "while", "spelling").</p>
+            <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition">
+                Mostrar todo el temario
+            </button>
+        </div>
+<!-- ===================================================================== -->
+        <!-- UNIT 2: PAST TENSES + WH-WORDS                                        -->
+        <!-- ===================================================================== -->
+        <div id="container-unit2" class="space-y-8">
+            <!-- Cabecera de Unidad 2 -->
+            <div class="unit-header flex items-center gap-3 border-b-2 border-emerald-200 pb-3">
+                <span class="px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-extrabold uppercase tracking-wider shadow-sm">
+                    Unit 2
+                </span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-emerald-950">
+                    Past Tenses + WH-Words
+                </h2>
+            </div>
+
+            <!-- 2.1 WH-WORDS -->
+            <section id="sec-2-1" data-unit="unit2" class="grammar-section bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-emerald-600 px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <span class="bg-white/20 px-2.5 py-0.5 rounded-lg text-sm font-mono">2.1</span>
+                        WH-Words
+                    </h3>
+                    <span class="text-xs font-mono text-emerald-50 bg-emerald-700/70 px-3 py-1 rounded-full">
+                        Estructura: Wh- + Auxiliar + Subject + Verb...?
+                    </span>
+                </div>
+
+                <div class="p-6 space-y-4">
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs uppercase">
+                                    <th class="py-3 px-4 font-bold w-1/4">WH-Word</th>
+                                    <th class="py-3 px-4 font-bold w-1/3">Pregunta por...</th>
+                                    <th class="py-3 px-4 font-bold">Ejemplo</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="py-2.5 px-4 font-bold text-emerald-700">What</td>
+                                    <td class="py-2.5 px-4 text-slate-700"><span class="structure-item">Cosa / actividad</span></td>
+                                    <td class="py-2.5 px-4 text-slate-700"><span class="example-item">What are you doing?</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="py-2.5 px-4 font-bold text-emerald-700">Which</td>
+                                    <td class="py-2.5 px-4 text-slate-700"><span class="structure-item">Elección entre opciones limitadas</span></td>
+                                    <td class="py-2.5 px-4 text-slate-700"><span class="example-item">Which book, this or that one?</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="py-2.5 px-4 font-bold text-emerald-700">Who</td>
+                                    <td class="py-2.5 px-4 text-slate-700"><span class="structure-item">Persona (sujeto)</span></td>
+                                    <td class="py-2.5 px-4 text-slate-700"><span class="example-item">Who called you?</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="py-2.5 px-4 font-bold text-emerald-700">Whose</td>
+                                    <td class="py-2.5 px-4 text-slate-700"><span class="structure-item">Posesión</span></td>
+                                    <td class="py-2.5 px-4 text-slate-700"><span class="example-item">Whose phone is this?</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="py-2.5 px-4 font-bold text-emerald-700">Where</td>
+                                    <td class="py-2.5 px-4 text-slate-700"><span class="structure-item">Lugar</span></td>
+                                    <td class="py-2.5 px-4 text-slate-700"><span class="example-item">Where do you live?</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="py-2.5 px-4 font-bold text-emerald-700">When</td>
+                                    <td class="py-2.5 px-4 text-slate-700"><span class="structure-item">Momento</span></td>
+                                    <td class="py-2.5 px-4 text-slate-700"><span class="example-item">When did you arrive?</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="py-2.5 px-4 font-bold text-emerald-700">Why</td>
+                                    <td class="py-2.5 px-4 text-slate-700"><span class="structure-item">Causa</span></td>
+                                    <td class="py-2.5 px-4 text-slate-700"><span class="example-item">Why are you late?</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="py-2.5 px-4 font-bold text-emerald-700">How</td>
+                                    <td class="py-2.5 px-4 text-slate-700"><span class="structure-item">Modo</span></td>
+                                    <td class="py-2.5 px-4 text-slate-700"><span class="example-item">How do you go to school?</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="py-2.5 px-4 font-bold text-emerald-700">How much / many</td>
+                                    <td class="py-2.5 px-4 text-slate-700"><span class="structure-item">Cantidad (incontable / contable)</span></td>
+                                    <td class="py-2.5 px-4 text-slate-700"><span class="example-item">How much money? / How many brothers?</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="py-2.5 px-4 font-bold text-emerald-700">How often / long / old</td>
+                                    <td class="py-2.5 px-4 text-slate-700"><span class="structure-item">Frecuencia / duración / edad</span></td>
+                                    <td class="py-2.5 px-4 text-slate-700"><span class="example-item">How often do you go? / How long...? / How old are you?</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Nota flecha -->
+                    <div class="flex items-start gap-2.5 bg-amber-50 border border-amber-200/80 text-amber-900 px-4 py-2.5 rounded-xl text-sm">
+                        <span class="font-bold text-amber-600 shrink-0">→</span>
+                        <p class="font-medium">
+                            <strong>What</strong> = opciones abiertas. <strong>Which</strong> = opciones cerradas. <strong>Who</strong> sujeto no lleva do/did: <em>Who called you?</em>
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2.2 PAST SIMPLE -->
+            <section id="sec-2-2" data-unit="unit2" class="grammar-section bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-emerald-600 px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <span class="bg-white/20 px-2.5 py-0.5 rounded-lg text-sm font-mono">2.2</span>
+                        Past Simple
+                    </h3>
+                    <span class="text-xs font-medium text-emerald-100 bg-emerald-700/60 px-3 py-1 rounded-full">Acción terminada • Narración</span>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <!-- FORM -->
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wide">Form</span>
+                        <div class="mt-3 overflow-x-auto rounded-2xl border border-slate-200">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs uppercase">
+                                        <th class="py-3 px-4 font-bold w-1/4">Forma</th>
+                                        <th class="py-3 px-4 font-bold w-2/5">Estructura</th>
+                                        <th class="py-3 px-4 font-bold">Ejemplo</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="py-3 px-4 font-semibold text-slate-800">Affirmative</td>
+                                        <td class="py-3 px-4 font-mono text-xs sm:text-sm text-emerald-700"><span class="structure-item">Subject + Verb (-ed / irregular)</span></td>
+                                        <td class="py-3 px-4 text-slate-700"><span class="example-item">She worked yesterday. / He went home.</span></td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="py-3 px-4 font-semibold text-slate-800">Negative</td>
+                                        <td class="py-3 px-4 font-mono text-xs sm:text-sm text-emerald-700"><span class="structure-item">Subject + didn't + Verb</span></td>
+                                        <td class="py-3 px-4 text-slate-700"><span class="example-item">She didn't work yesterday.</span></td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="py-3 px-4 font-semibold text-slate-800">Interrogative</td>
+                                        <td class="py-3 px-4 font-mono text-xs sm:text-sm text-emerald-700"><span class="structure-item">Did + Subject + Verb?</span></td>
+                                        <td class="py-3 px-4 text-slate-700"><span class="example-item">Did she work yesterday?</span></td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="py-3 px-4 font-semibold text-slate-800">Short answer</td>
+                                        <td class="py-3 px-4 font-mono text-xs sm:text-sm text-emerald-700"><span class="structure-item">Yes, + did. / No, + didn't.</span></td>
+                                        <td class="py-3 px-4 text-slate-700"><span class="example-item">Yes, she did.</span></td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="py-3 px-4 font-semibold text-slate-800">Wh-Question</td>
+                                        <td class="py-3 px-4 font-mono text-xs sm:text-sm text-emerald-700"><span class="structure-item">Wh- + Did + Subject + Verb?</span></td>
+                                        <td class="py-3 px-4 text-slate-700"><span class="example-item">Where did she work?</span></td>
+                                    </tr>
+                                    <tr class="bg-emerald-50/40 hover:bg-emerald-50/70">
+                                        <td class="py-3 px-4 font-bold text-emerald-900">To be</td>
+                                        <td class="py-3 px-4 font-mono text-xs sm:text-sm text-emerald-800"><span class="structure-item">was (I/he/she/it) / were (you/we/they)</span></td>
+                                        <td class="py-3 px-4 text-slate-700"><span class="example-item">She was happy. / They were at home.</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="mt-3 flex items-start gap-2.5 bg-amber-50 border border-amber-200/80 text-amber-900 px-4 py-2.5 rounded-xl text-sm">
+                            <span class="font-bold text-amber-600 shrink-0">→</span>
+                            <p class="font-medium">Con <strong>did/didn't</strong> el verbo va SIEMPRE en infinitivo.</p>
+                        </div>
+                    </div>
+
+                    <!-- Grid: Spelling -ed + Use & Time Expressions -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- SPELLING -ED -->
+                        <div class="bg-slate-50/70 p-5 rounded-2xl border border-slate-200/80">
+                            <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wide">Spelling -ed (regulares)</span>
+                            <div class="mt-3 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                                <table class="w-full text-left border-collapse text-sm">
+                                    <thead>
+                                        <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs uppercase">
+                                            <th class="py-2 px-3.5 font-bold">Regla</th>
+                                            <th class="py-2 px-3.5 font-bold">Ejemplo</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        <tr>
+                                            <td class="py-2 px-3.5 font-medium text-slate-800"><span class="structure-item">+ -ed</span></td>
+                                            <td class="py-2 px-3.5 text-slate-600"><span class="example-item">work → worked</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-2 px-3.5 font-medium text-slate-800"><span class="structure-item">-e → + -d</span></td>
+                                            <td class="py-2 px-3.5 text-slate-600"><span class="example-item">live → lived</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-2 px-3.5 font-medium text-slate-800"><span class="structure-item">Consonante + -y → -ied</span></td>
+                                            <td class="py-2 px-3.5 text-slate-600"><span class="example-item">study → studied</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-2 px-3.5 font-medium text-slate-800"><span class="structure-item">Vocal + -y → + -ed</span></td>
+                                            <td class="py-2 px-3.5 text-slate-600"><span class="example-item">play → played</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-2 px-3.5 font-medium text-slate-800"><span class="structure-item">CVC → doble + -ed</span></td>
+                                            <td class="py-2 px-3.5 text-slate-600"><span class="example-item">stop → stopped, plan → planned</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-2 px-3.5 font-medium text-slate-800"><span class="structure-item">No se dobla con w, x, y</span></td>
+                                            <td class="py-2 px-3.5 text-slate-600"><span class="example-item">fix → fixed</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="py-2 px-3.5 font-medium text-slate-800"><span class="structure-item">Acento en 2ª → doble</span></td>
+                                            <td class="py-2 px-3.5 text-slate-600"><span class="example-item">omit → omitted, prefer → preferred</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- USE & TIME EXPRESSIONS -->
+                        <div class="space-y-4">
+                            <div class="bg-slate-50/70 p-5 rounded-2xl border border-slate-200/80">
+                                <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wide">Use</span>
+                                <ul class="mt-3 space-y-2.5 text-sm text-slate-700">
+                                    <li class="flex items-start gap-2">
+                                        <span class="text-emerald-500 font-bold">•</span>
+                                        <div><strong class="text-slate-900">Acción terminada:</strong> <span class="example-item">I visited Madrid in 2020.</span></div>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <span class="text-emerald-500 font-bold">•</span>
+                                        <div><strong class="text-slate-900">Narración:</strong> <span class="example-item">She came in, sat down and started to talk.</span></div>
+                                    </li>
+                                    <li class="flex items-start gap-2">
+                                        <span class="text-emerald-500 font-bold">•</span>
+                                        <div><strong class="text-slate-900">Corta que interrumpe larga:</strong> <span class="example-item">I was having a shower when the phone rang.</span></div>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div class="bg-slate-50/70 p-5 rounded-2xl border border-slate-200/80">
+                                <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wide">Time Expressions</span>
+                                <div class="mt-3 flex flex-wrap gap-1.5 text-xs">
+                                    <span class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg font-medium text-slate-700">Yesterday</span>
+                                    <span class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg font-medium text-slate-700">Last night/week/month/year</span>
+                                    <span class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg font-medium text-slate-700">Ago (al final)</span>
+                                    <span class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg font-medium text-slate-700">In 1990</span>
+                                    <span class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg font-medium text-slate-700">The day before yesterday</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2.3 PAST CONTINUOUS -->
+            <section id="sec-2-3" data-unit="unit2" class="grammar-section bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-emerald-600 px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <span class="bg-white/20 px-2.5 py-0.5 rounded-lg text-sm font-mono">2.3</span>
+                        Past Continuous
+                    </h3>
+                    <span class="text-xs font-medium text-emerald-100 bg-emerald-700/60 px-3 py-1 rounded-full">En progreso • Simultáneas • Interrumpida</span>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <!-- FORM -->
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wide">Form</span>
+                        <div class="mt-3 overflow-x-auto rounded-2xl border border-slate-200">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs uppercase">
+                                        <th class="py-3 px-4 font-bold w-1/4">Forma</th>
+                                        <th class="py-3 px-4 font-bold w-2/5">Estructura</th>
+                                        <th class="py-3 px-4 font-bold">Ejemplo</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="py-3 px-4 font-semibold text-slate-800">Affirmative</td>
+                                        <td class="py-3 px-4 font-mono text-xs sm:text-sm text-emerald-700"><span class="structure-item">Subject + was/were + Verb-ing</span></td>
+                                        <td class="py-3 px-4 text-slate-700"><span class="example-item">She was studying at 9.</span></td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="py-3 px-4 font-semibold text-slate-800">Negative</td>
+                                        <td class="py-3 px-4 font-mono text-xs sm:text-sm text-emerald-700"><span class="structure-item">Subject + wasn't/weren't + Verb-ing</span></td>
+                                        <td class="py-3 px-4 text-slate-700"><span class="example-item">She wasn't studying at 9.</span></td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="py-3 px-4 font-semibold text-slate-800">Interrogative</td>
+                                        <td class="py-3 px-4 font-mono text-xs sm:text-sm text-emerald-700"><span class="structure-item">Was/Were + Subject + Verb-ing?</span></td>
+                                        <td class="py-3 px-4 text-slate-700"><span class="example-item">Was she studying at 9?</span></td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="py-3 px-4 font-semibold text-slate-800">Short answer</td>
+                                        <td class="py-3 px-4 font-mono text-xs sm:text-sm text-emerald-700"><span class="structure-item">Yes, + was/were. / No, + wasn't/weren't.</span></td>
+                                        <td class="py-3 px-4 text-slate-700"><span class="example-item">Yes, she was.</span></td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="py-3 px-4 font-semibold text-slate-800">Wh-Question</td>
+                                        <td class="py-3 px-4 font-mono text-xs sm:text-sm text-emerald-700"><span class="structure-item">Wh- + Was/Were + Subject + Verb-ing?</span></td>
+                                        <td class="py-3 px-4 text-slate-700"><span class="example-item">What was she doing at 9?</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="mt-2.5 text-xs text-slate-600 bg-slate-50 px-4 py-2 rounded-xl border border-slate-200">
+                            <strong>Was:</strong> I/he/she/it &nbsp;•&nbsp; <strong>Were:</strong> you/we/they &nbsp;•&nbsp; <strong>Spelling -ing:</strong> igual que en 1.2.
+                        </p>
+                    </div>
+
+                    <!-- USE & TIME EXPRESSIONS -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-slate-50/70 p-5 rounded-2xl border border-slate-200/80">
+                            <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wide">Use</span>
+                            <ul class="mt-3 space-y-2.5 text-sm text-slate-700">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-500 font-bold">•</span>
+                                    <div><strong class="text-slate-900">En progreso en un momento:</strong> <span class="example-item">At 9 yesterday, I was sleeping.</span></div>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-500 font-bold">•</span>
+                                    <div><strong class="text-slate-900">Simultáneas (while):</strong> <span class="example-item">While I was studying, he was playing.</span></div>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-500 font-bold">•</span>
+                                    <div><strong class="text-slate-900">Larga interrumpida (when):</strong> <span class="example-item">I was having a shower when the phone rang.</span></div>
+                                </li>
+                            </ul>
+                            <div class="mt-3 flex items-start gap-2 bg-amber-50 border border-amber-200 text-amber-950 px-3.5 py-2 rounded-xl text-xs sm:text-sm">
+                                <span class="font-bold text-amber-600 shrink-0">→</span>
+                                <p class="font-medium"><strong>When</strong> + Past Simple (corta) &nbsp;|&nbsp; <strong>While</strong> + Past Continuous (larga).</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50/70 p-5 rounded-2xl border border-slate-200/80">
+                            <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wide">Time Expressions</span>
+                            <div class="mt-3 flex flex-wrap gap-1.5 text-xs">
+                                <span class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg font-medium text-slate-700">At 9 yesterday</span>
+                                <span class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg font-medium text-slate-700">All day yesterday</span>
+                                <span class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg font-medium text-slate-700">While / When</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2.4 PAST PERFECT SIMPLE -->
+            <section id="sec-2-4" data-unit="unit2" class="grammar-section bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-emerald-600 px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <span class="bg-white/20 px-2.5 py-0.5 rounded-lg text-sm font-mono">2.4</span>
+                        Past Perfect Simple
+                    </h3>
+                    <span class="text-xs font-medium text-emerald-100 bg-emerald-700/60 px-3 py-1 rounded-full">Anterior a otra acción en el pasado</span>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <!-- FORM -->
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wide">Form</span>
+                        <div class="mt-3 overflow-x-auto rounded-2xl border border-slate-200">
+                            <table class="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs uppercase">
+                                        <th class="py-3 px-4 font-bold w-1/4">Forma</th>
+                                        <th class="py-3 px-4 font-bold w-2/5">Estructura</th>
+                                        <th class="py-3 px-4 font-bold">Ejemplo</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="py-3 px-4 font-semibold text-slate-800">Affirmative</td>
+                                        <td class="py-3 px-4 font-mono text-xs sm:text-sm text-emerald-700"><span class="structure-item">Subject + had + Past Participle</span></td>
+                                        <td class="py-3 px-4 text-slate-700"><span class="example-item">She had finished before I arrived.</span></td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="py-3 px-4 font-semibold text-slate-800">Negative</td>
+                                        <td class="py-3 px-4 font-mono text-xs sm:text-sm text-emerald-700"><span class="structure-item">Subject + hadn't + Past Participle</span></td>
+                                        <td class="py-3 px-4 text-slate-700"><span class="example-item">She hadn't finished.</span></td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="py-3 px-4 font-semibold text-slate-800">Interrogative</td>
+                                        <td class="py-3 px-4 font-mono text-xs sm:text-sm text-emerald-700"><span class="structure-item">Had + Subject + Past Participle?</span></td>
+                                        <td class="py-3 px-4 text-slate-700"><span class="example-item">Had she finished?</span></td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="py-3 px-4 font-semibold text-slate-800">Short answer</td>
+                                        <td class="py-3 px-4 font-mono text-xs sm:text-sm text-emerald-700"><span class="structure-item">Yes, + had. / No, + hadn't.</span></td>
+                                        <td class="py-3 px-4 text-slate-700"><span class="example-item">Yes, she had.</span></td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="py-3 px-4 font-semibold text-slate-800">Wh-Question</td>
+                                        <td class="py-3 px-4 font-mono text-xs sm:text-sm text-emerald-700"><span class="structure-item">Wh- + Had + Subject + Past Participle?</span></td>
+                                        <td class="py-3 px-4 text-slate-700"><span class="example-item">What had she done?</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- USE & TIME EXPRESSIONS -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-slate-50/70 p-5 rounded-2xl border border-slate-200/80">
+                            <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wide">Use</span>
+                            <ul class="mt-3 space-y-2.5 text-sm text-slate-700">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-500 font-bold">•</span>
+                                    <div><strong class="text-slate-900">Anterior a otra en el pasado:</strong> <span class="example-item">When I arrived, she had already left.</span></div>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-500 font-bold">•</span>
+                                    <div><strong class="text-slate-900">Explicar un pasado:</strong> <span class="example-item">I was hungry because I hadn't eaten.</span></div>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-slate-50/70 p-5 rounded-2xl border border-slate-200/80 flex flex-col justify-between">
+                            <div>
+                                <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wide">Time Expressions</span>
+                                <div class="mt-3 flex flex-wrap gap-1.5 text-xs">
+                                    <span class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg font-medium text-slate-700">Already / Just / Never</span>
+                                    <span class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg font-medium text-slate-700">Before / After</span>
+                                    <span class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg font-medium text-slate-700">By the time / By 2010</span>
+                                    <span class="px-2.5 py-1 bg-white border border-slate-200 rounded-lg font-medium text-slate-700">When + Past Simple</span>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 flex items-start gap-2.5 bg-amber-50 border border-amber-200 text-amber-950 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm">
+                                <span class="font-bold text-amber-600 shrink-0">→</span>
+                                <p class="font-medium">Solo se usa si hay <strong>DOS pasados</strong>. Si solo hay uno, <strong>Past Simple</strong>.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2.5 LOS 3 PASADOS -->
+            <section id="sec-2-5" data-unit="unit2" class="grammar-section bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-emerald-900 px-6 py-4 flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <span class="bg-white/20 px-2.5 py-0.5 rounded-lg text-sm font-mono">2.5</span>
+                        Los 3 pasados (Comparativa)
+                    </h3>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-emerald-50 text-emerald-950 border-b border-emerald-100">
+                                    <th class="py-3.5 px-4 font-extrabold w-1/6"></th>
+                                    <th class="py-3.5 px-4 font-extrabold w-1/4">Past Simple</th>
+                                    <th class="py-3.5 px-4 font-extrabold w-1/4">Past Continuous</th>
+                                    <th class="py-3.5 px-4 font-extrabold w-1/3">Past Perfect</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3.5 px-4 font-bold text-slate-800 bg-slate-50/50">Idea</td>
+                                    <td class="py-3.5 px-4 text-slate-700"><span class="structure-item">Terminada</span></td>
+                                    <td class="py-3.5 px-4 text-slate-700"><span class="structure-item">En progreso</span></td>
+                                    <td class="py-3.5 px-4 text-slate-700"><span class="structure-item">Anterior a otra pasada</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3.5 px-4 font-bold text-slate-800 bg-slate-50/50">Forma</td>
+                                    <td class="py-3.5 px-4 font-mono text-xs sm:text-sm text-emerald-700"><span class="structure-item">Verb-ed / irregular</span></td>
+                                    <td class="py-3.5 px-4 font-mono text-xs sm:text-sm text-emerald-700"><span class="structure-item">was/were + Verb-ing</span></td>
+                                    <td class="py-3.5 px-4 font-mono text-xs sm:text-sm text-emerald-700"><span class="structure-item">had + Past Participle</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="py-3.5 px-4 font-bold text-slate-800 bg-slate-50/50">Señales</td>
+                                    <td class="py-3.5 px-4 text-slate-600"><span class="example-item">yesterday, ago</span></td>
+                                    <td class="py-3.5 px-4 text-slate-600"><span class="example-item">while, when</span></td>
+                                    <td class="py-3.5 px-4 text-slate-600"><span class="example-item">already, before, by the time</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Ejemplo junto -->
+                    <div class="bg-emerald-50/70 border border-emerald-200 px-5 py-3.5 rounded-2xl text-sm text-emerald-950">
+                        <span class="font-bold text-emerald-800 uppercase text-xs tracking-wider block mb-1">Ejemplo junto:</span>
+                        <p class="text-base font-medium text-slate-800">
+                            <span class="example-item">I <strong>was walking</strong> home when I <strong>saw</strong> Ana. She <strong>had just finished</strong> work.</span>
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p><strong>Grammar • Unit 2</strong> — Past Tenses • WH-Words</p>
+            <p>Usa las pestañas superiores para centrarte en un apartado o activa el <strong>Modo Repaso</strong> para autoevaluarte.</p>
+        </div>
+    </footer>
+
+    <!-- Lógica Interactiva -->
+    <script>
+        let currentUnitFilter = 'unit2';
+        let currentSectionFilter = 'all';
+        let currentStudyMode = 'off';
+
+        // Elementos DOM
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearch');
+        const emptySearchState = document.getElementById('emptySearchState');
+        const containerUnit1 = document.getElementById('container-unit1');
+        const containerUnit2 = document.getElementById('container-unit2');
+
+        // 1. Filtrar por Unidad (Todas, Unit 1, Unit 2)
+        function filterUnit(unit) {
+            currentUnitFilter = unit;
+            currentSectionFilter = 'all';
+
+            // Actualizar botones de unidad
+            ['all', 'unit1', 'unit2'].forEach(u => {
+                const btn = document.getElementById(`btn-unit-${u}`);
+                if (u === unit) {
+                    if (btn) btn.classList.add('bg-white', 'shadow-sm');
+                    if (btn && u === 'all') btn.classList.add('text-slate-900');
+                } else {
+                    if (btn) btn.classList.remove('bg-white', 'shadow-sm');
+                    if (btn && u === 'all') btn.classList.remove('text-slate-900');
+                }
+            });
+
+            // Mostrar/Ocultar píldoras de subnavegación según unidad
+            document.querySelectorAll('.nav-pill').forEach(pill => {
+                const pillUnit = pill.getAttribute('data-unit');
+                if (!pillUnit || unit === 'all' || pillUnit === unit) {
+                    pill.classList.remove('hidden');
+                } else {
+                    pill.classList.add('hidden');
+                }
+            });
+
+            updateActivePill('all');
+            applyVisibility();
+        }
+
+        // 2. Seleccionar un subapartado específico (1.1 a 2.5 o 'all')
+        function selectSection(sectionId) {
+            currentSectionFilter = sectionId;
+            updateActivePill(sectionId);
+            applyVisibility();
+
+            if (sectionId !== 'all') {
+                const target = document.getElementById(sectionId);
+                if (target) {
+                    const headerOffset = 135;
+                    const elementPosition = target.getBoundingClientRect().top;
+                    const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+                    window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+                }
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function updateActivePill(activeId) {
+            document.querySelectorAll('.nav-pill').forEach(pill => {
+                const navId = pill.getAttribute('data-nav');
+                const unit = pill.getAttribute('data-unit');
+                
+                // Reset clases activas
+                pill.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-800', 'bg-slate-800', 'text-white', 'bg-indigo-600', 'bg-emerald-600');
+                
+                if (navId === 'all') {
+                    if (activeId === 'all') {
+                        pill.classList.add('bg-slate-800', 'text-white');
+                    } else {
+                        pill.classList.add('bg-slate-200', 'text-slate-700');
+                    }
+                } else if (unit === 'unit1') {
+                    if (navId === activeId) {
+                        pill.classList.remove('bg-indigo-50', 'text-indigo-700');
+                        pill.classList.add('bg-indigo-600', 'text-white');
+                    } else {
+                        pill.classList.add('bg-indigo-50', 'text-indigo-700');
+                    }
+                } else if (unit === 'unit2') {
+                    if (navId === activeId) {
+                        pill.classList.remove('bg-emerald-50', 'text-emerald-700');
+                        pill.classList.add('bg-emerald-600', 'text-white');
+                    } else {
+                        pill.classList.add('bg-emerald-50', 'text-emerald-700');
+                    }
+                }
+            });
+        }
+
+        // 3. Aplicar visibilidad combinando Unidad, Subapartado y Búsqueda
+        function applyVisibility() {
+            const query = searchInput.value.trim().toLowerCase();
+            let visibleCount = 0;
+
+            const sections = document.querySelectorAll('.grammar-section');
+            sections.forEach(sec => {
+                const secId = sec.id;
+                const secUnit = sec.getAttribute('data-unit');
+                const textContent = sec.textContent.toLowerCase();
+
+                const matchesUnit = (currentUnitFilter === 'all' || secUnit === currentUnitFilter);
+                const matchesSection = (currentSectionFilter === 'all' || secId === currentSectionFilter);
+                const matchesQuery = (!query || textContent.includes(query));
+
+                if (matchesUnit && matchesSection && matchesQuery) {
+                    sec.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    sec.classList.add('hidden');
+                }
+            });
+
+            // Mostrar/Ocultar contenedores de unidad si no tienen secciones visibles
+            const u1Visible = Array.from(containerUnit1.querySelectorAll('.grammar-section')).some(s => !s.classList.contains('hidden'));
+            const u2Visible = containerUnit2 && Array.from(containerUnit2.querySelectorAll('.grammar-section')).some(s => !s.classList.contains('hidden'));
+
+            containerUnit1.classList.toggle('hidden', !u1Visible);
+            if (containerUnit2) containerUnit2.classList.toggle('hidden', !u2Visible);
+
+            // Ocultar cabeceras de unidad si estamos viendo solo una subsección individual
+            document.querySelectorAll('.unit-header').forEach(h => {
+                h.classList.toggle('hidden', currentSectionFilter !== 'all');
+            });
+
+            // Estado vacío de búsqueda
+            emptySearchState.classList.toggle('hidden', visibleCount > 0);
+        }
+
+        // Eventos del Buscador
+        searchInput.addEventListener('input', () => {
+            clearSearchBtn.classList.toggle('hidden', searchInput.value.length === 0);
+            if (searchInput.value.length > 0 && currentSectionFilter !== 'all') {
+                // Si busca mientras está filtrado en un solo apartado, ampliar búsqueda a toda la unidad/temario
+                currentSectionFilter = 'all';
+                updateActivePill('all');
+            }
+            applyVisibility();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            applyVisibility();
+            searchInput.focus();
+        });
+
+        function resetFilters() {
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            filterUnit('all');
+        }
+
+        // 4. Lógica del Modo Repaso
+        function toggleStudyMenu() {
+            const menu = document.getElementById('studyMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Cerrar menú al hacer clic fuera
+        document.addEventListener('click', (e) => {
+            const btn = document.getElementById('studyModeBtn');
+            const menu = document.getElementById('studyMenu');
+            if (!btn.contains(e.target) && !menu.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        function setStudyMode(mode) {
+            currentStudyMode = mode;
+            const label = document.getElementById('studyModeLabel');
+            const banner = document.getElementById('studyBanner');
+            const btn = document.getElementById('studyModeBtn');
+
+            // Actualizar checks
+            ['off', 'examples', 'structures'].forEach(m => {
+                document.getElementById(`check-${m}`).classList.toggle('hidden', m !== mode);
+            });
+
+            // Limpiar clases previas
+            document.querySelectorAll('.example-item, .structure-item').forEach(el => {
+                el.classList.remove('study-blur', 'revealed');
+                el.removeAttribute('title');
+            });
+
+            if (mode === 'off') {
+                label.textContent = 'Modo Repaso: OFF';
+                banner.classList.add('hidden');
+                btn.classList.remove('border-amber-400', 'bg-amber-50', 'text-amber-900');
+                btn.classList.add('border-slate-200', 'bg-white', 'text-slate-700');
+            } else {
+                banner.classList.remove('hidden');
+                btn.classList.remove('border-slate-200', 'bg-white', 'text-slate-700');
+                btn.classList.add('border-amber-400', 'bg-amber-50', 'text-amber-900');
+
+                if (mode === 'examples') {
+                    label.textContent = 'Repaso: Ejemplos';
+                    document.querySelectorAll('.example-item').forEach(el => {
+                        el.classList.add('study-blur');
+                        el.title = 'Haz clic para revelar';
+                    });
+                } else if (mode === 'structures') {
+                    label.textContent = 'Repaso: Reglas';
+                    document.querySelectorAll('.structure-item').forEach(el => {
+                        el.classList.add('study-blur');
+                        el.title = 'Haz clic para revelar';
+                    });
+                }
+            }
+
+            document.getElementById('studyMenu').classList.add('hidden');
+        }
+
+        // Permitir revelar/ocultar individualmente al hacer clic
+        document.addEventListener('click', (e) => {
+            const blurEl = e.target.closest('.study-blur');
+            if (blurEl) {
+                blurEl.classList.toggle('revealed');
+            }
+        });
+
+        function revealAll() {
+            document.querySelectorAll('.study-blur').forEach(el => {
+                el.classList.add('revealed');
+            });
+            document.getElementById('studyMenu').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
+
