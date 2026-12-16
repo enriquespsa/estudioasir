@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ejercicio 3 · Componentes de la placa base</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --blue: #2563eb;
+    --indigo: #4f46e5;
+    --green: #16a34a;
+    --red: #dc2626;
+    --slate-900: #0f172a;
+    --slate-700: #334155;
+    --slate-500: #64748b;
+    --slate-400: #94a3b8;
+    --slate-200: #e2e8f0;
+    --slate-100: #f1f5f9;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--slate-900);
+    background:
+      radial-gradient(1100px 550px at 8% -10%, #dbeafe 0%, transparent 60%),
+      radial-gradient(900px 500px at 108% 5%, #ede9fe 0%, transparent 55%),
+      #f1f5f9;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Cabecera ---------- */
+  .topbar {
+    background: linear-gradient(120deg, #1e3a8a 0%, #2563eb 55%, #4f46e5 100%);
+    color: #fff;
+    box-shadow: 0 10px 30px -12px rgba(30, 58, 138, .55);
+  }
+  .topbar-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 24px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .logo {
+    width: 46px; height: 46px; flex: 0 0 auto;
+    border-radius: 13px;
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 1rem;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.3);
+  }
+  .brand h1 { margin: 0; font-size: 1.12rem; font-weight: 700; line-height: 1.25; }
+  .brand p { margin: 3px 0 0; font-size: .82rem; opacity: .85; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip-stat {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: .82rem; font-weight: 600;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.24);
+  }
+  .chip-stat .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .chip-stat b { font-size: .98rem; font-weight: 800; }
+  .chip-stat.ok .dot { background: #4ade80; }
+  .chip-stat.ko .dot { background: #f87171; }
+  .progress-track { height: 5px; background: rgba(255,255,255,.16); }
+  .progress-bar {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #34d399, #60a5fa);
+    border-radius: 0 4px 4px 0;
+    transition: width .35s ease;
+  }
+
+  /* ---------- Layout ---------- */
+  .layout {
+    max-width: 1120px;
+    margin: 24px auto 50px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 22px;
+    align-items: start;
+  }
+  .card {
+    background: rgba(255,255,255,.94);
+    border: 1px solid rgba(148,163,184,.25);
+    border-radius: 18px;
+    box-shadow: 0 10px 30px -12px rgba(15,23,42,.18);
+  }
+
+  /* ---------- Placa ---------- */
+  .board-card { padding: 16px; }
+  .board-scroll { overflow-x: auto; overflow-y: hidden; border-radius: 12px; }
+  .board {
+    position: relative;
+    width: 100%;
+    min-width: 560px;
+    aspect-ratio: 790 / 980;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #0f172a;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  /* Recorte de la foto: x 490..1280, y 810..1790 de un original de 1536 x 2048 px */
+  .board > img {
+    position: absolute;
+    max-width: none;
+    width: 194.43038%;
+    height: auto;
+    left: -62.02532%;
+    top: -82.65306%;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+  .zones { position: absolute; inset: 0; }
+
+  .zone {
+    position: absolute;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 7px;
+    border: 2px dashed rgba(37, 99, 235, .95);
+    background: rgba(37, 99, 235, .16);
+    cursor: pointer;
+    transition: background .15s, border-color .15s, box-shadow .15s, transform .12s;
+    touch-action: manipulation;
+  }
+  .zone:hover { background: rgba(37, 99, 235, .28); }
+  .zone:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+  .zone .qmark {
+    width: 19px; height: 19px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--blue); color: #fff;
+    font-size: 12px; font-weight: 800; line-height: 1;
+    box-shadow: 0 2px 6px rgba(15,23,42,.45);
+    pointer-events: none;
+  }
+  .zone.drop-ready { background: rgba(37, 99, 235, .34); border-color: #1d4ed8; }
+  .zone.over, .zone.hover {
+    background: rgba(59, 130, 246, .5);
+    border-style: solid;
+    box-shadow: 0 0 0 3px rgba(147, 197, 253, .9), 0 0 18px rgba(59,130,246,.8);
+    transform: scale(1.03);
+    z-index: 4;
+  }
+  .zone.solved {
+    border: 2px solid #16a34a;
+    background: rgba(34, 197, 94, .24);
+    box-shadow: 0 0 0 2px rgba(187, 247, 208, .85);
+    cursor: default;
+    z-index: 3;
+  }
+  .zone .tag {
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(22, 163, 74, .96);
+    color: #fff;
+    font-size: 10.5px; font-weight: 800; line-height: 1.25;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(15,23,42,.4);
+    pointer-events: none;
+  }
+  .zone.locked {
+    border: 2px solid rgba(34, 197, 94, .7);
+    background: rgba(34, 197, 94, .08);
+    cursor: default;
+    pointer-events: none;
+  }
+  .zone.locked .qmark { display: none; }
+  .zone.bad {
+    border-color: var(--red) !important;
+    background: rgba(239, 68, 68, .45) !important;
+    animation: shake .35s ease;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    50% { transform: translateX(4px); }
+    75% { transform: translateX(-2px); }
+  }
+  .board-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+    margin-top: 12px; padding: 0 4px;
+  }
+  .hint { margin: 0; font-size: .8rem; color: var(--slate-500); }
+  .btn-ghost {
+    background: #fff; border: 1.5px solid #cbd5e1; color: #475569;
+    padding: 8px 13px; border-radius: 9px;
+    font-family: inherit; font-size: .82rem; font-weight: 700; cursor: pointer;
+    transition: .15s;
+  }
+  .btn-ghost:hover { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+
+  /* ---------- Panel de componentes ---------- */
+  .bank-card { padding: 18px; }
+  .bank-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .bank-head h2 { margin: 0; font-size: 1rem; }
+  .counter {
+    font-size: .78rem; font-weight: 800; color: var(--blue);
+    background: #eff6ff; border: 1px solid #bfdbfe;
+    padding: 4px 10px; border-radius: 999px;
+  }
+  .feedback {
+    margin: 12px 0 12px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    font-size: .84rem; font-weight: 600; line-height: 1.4;
+    background: var(--slate-100); color: var(--slate-500);
+    border: 1px solid var(--slate-200);
+    transition: .15s;
+  }
+  .feedback.ok { background: #f0fdf4; color: #166534; border-color: #86efac; }
+  .feedback.ko { background: #fef2f2; color: #991b1b; border-color: #fca5a5; }
+  .bank { display: flex; flex-direction: column; gap: 8px; }
+  .chip {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1.5px solid var(--slate-200);
+    background: #fff;
+    color: #1e293b;
+    font-family: inherit; font-size: .9rem; font-weight: 600; line-height: 1.3;
+    text-align: left;
+    cursor: grab;
+    transition: border-color .15s, background .15s, box-shadow .15s, transform .12s;
+    touch-action: manipulation;
+  }
+  .chip:hover:not(.placed) {
+    border-color: #93c5fd; background: #f8fbff;
+    transform: translateX(2px);
+    box-shadow: 0 6px 16px -10px rgba(37,99,235,.5);
+  }
+  .chip:active:not(.placed) { cursor: grabbing; }
+  .chip:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+  .chip .grip { color: var(--slate-400); font-size: 1rem; line-height: 1; letter-spacing: -1px; }
+  .chip .chip-label { flex: 1; }
+  .chip .chip-mark { font-weight: 900; color: var(--green); opacity: 0; }
+  .chip.selected {
+    border-color: var(--blue);
+    background: #eff6ff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .25);
+  }
+  .chip.dragging { opacity: .45; }
+  .chip.wrong { border-color: var(--red); background: #fef2f2; animation: shake .35s ease; }
+  .chip.placed {
+    background: #f0fdf4; border-color: #86efac; color: #166534;
+    cursor: default; opacity: .9;
+  }
+  .chip.placed .grip { visibility: hidden; }
+  .chip.placed .chip-mark { opacity: 1; }
+
+  .win {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #ecfdf5, #eff6ff);
+    border: 1px solid #86efac;
+    color: #166534;
+    font-size: .9rem; line-height: 1.45;
+    animation: pop .3s ease;
+  }
+  .win strong { display: block; font-size: 1rem; margin-bottom: 3px; }
+  .win .btn-ghost { margin-top: 10px; }
+  @keyframes pop { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 880px) {
+    .layout { grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
+    .bank-card { order: -1; }
+    .bank { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .chip { font-size: .82rem; padding: 9px 10px; }
+    .hint { font-size: .76rem; }
+  }
+  @media (max-width: 520px) {
+    .topbar-inner { padding: 16px 16px 14px; }
+    .layout { padding: 0 12px; margin-bottom: 36px; }
+    .board-card { padding: 10px; }
+    .board { min-width: 620px; }
+    .bank { grid-template-columns: 1fr; }
+    .brand h1 { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">FH</div>
+      <div>
+        <h1>Ejercicio 3 · Componentes de la placa base</h1>
+        <p>Arrastra cada nombre a su cuadro en la placa · se corrige al momento</p>
+      </div>
+    </div>
+    <div class="stats">
+      <span class="chip-stat ok"><span class="dot"></span>Colocados <b id="statOk">0</b>/16</span>
+      <span class="chip-stat ko"><span class="dot"></span>Fallos <b id="statKo">0</b></span>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+</header>
+
+<main class="layout">
+  <section class="board-card card">
+    <div class="board-scroll">
+      <div class="board" id="board">
+        <img src="Ejercicios_3-4.jpg" alt="Placa base del ejercicio 3" draggable="false">
+        <div class="zones" id="zones"></div>
+      </div>
+    </div>
+    <div class="board-foot">
+      <p class="hint">Arrastra un nombre hasta su cuadro (o tócalo y luego pulsa el cuadro). Los cuadros azules con «?» son los huecos por rellenar.</p>
+      <button class="btn-ghost" id="resetBtn" type="button">Reiniciar ejercicio</button>
+    </div>
+  </section>
+
+  <aside class="bank-card card">
+    <div class="bank-head">
+      <h2>Componentes</h2>
+      <span class="counter" id="counter">0 / 16</span>
+    </div>
+    <div class="feedback" id="feedback" aria-live="polite">Elige un componente y colócalo en su sitio de la placa.</div>
+    <div class="bank" id="bank"></div>
+    <div class="win" id="win" hidden></div>
+  </aside>
+</main>
+
+<script>
+/* ===== DATOS ===== */
+const ITEMS = [
+  { key: "cpu",   name: "Zócalo de CPU",                          tag: "Zócalo CPU" },
+  { key: "ram",   name: "Ranuras de memoria RAM",                 tag: "RAM" },
+  { key: "nb",    name: "Puente norte",                           tag: "Puente norte" },
+  { key: "sb",    name: "Puente sur",                             tag: "Puente sur" },
+  { key: "eatx",  name: "Conector de alimentación EATX",          tag: "Alim. EATX" },
+  { key: "ide",   name: "Conector IDE",                           tag: "IDE" },
+  { key: "sata",  name: "Conectores SATA",                        tag: "SATA" },
+  { key: "usb",   name: "Conectores USB",                         tag: "USB" },
+  { key: "pci",   name: "Ranuras PCI",                            tag: "PCI" },
+  { key: "pcie",  name: "Ranuras PCI-e",                          tag: "PCI-e" },
+  { key: "pila",  name: "Pila",                                   tag: "Pila" },
+  { key: "bios",  name: "BIOS",                                   tag: "BIOS" },
+  { key: "ext",   name: "Conectores externos",                    tag: "Externos" },
+  { key: "cpufan",name: "Conector CPU FAN",                       tag: "CPU FAN" },
+  { key: "sysfan",name: "Conector SYS FAN",                       tag: "SYS FAN" },
+  { key: "front", name: "Conectores de botones y leds frontales", tag: "Botones/LEDs" }
+];
+
+/* Coordenadas en la imagen recortada de la placa (790 x 980 px) */
+const W = 790, H = 980;
+const ZONES = [
+  { key: "cpu",    cx: 342, cy: 195, w: 215, h: 270 },
+  { key: "ram",    cx: 527, cy: 195, w: 120, h: 350 },
+  { key: "nb",     cx: 313, cy: 403, w: 136, h: 54 },
+  { key: "sb",     cx: 587, cy: 742, w: 110, h: 110 },
+  { key: "eatx",   cx: 659, cy: 156, w: 64,  h: 150 },
+  { key: "ide",    cx: 634, cy: 332, w: 50,  h: 176 },
+  { key: "sata",   cx: 706, cy: 634, w: 64,  h: 312 },
+  { key: "usb",    cx: 418, cy: 878, w: 168, h: 60 },
+  { key: "pci",    cx: 227, cy: 756, w: 300, h: 48 },
+  { key: "pci",    cx: 227, cy: 822, w: 300, h: 48 },
+  { key: "pcie",   cx: 262, cy: 492, w: 281, h: 36 },
+  { key: "pcie",   cx: 266, cy: 692, w: 320, h: 36 },
+  { key: "pcie",   cx: 158, cy: 553, w: 82,  h: 32 },
+  { key: "pcie",   cx: 156, cy: 621, w: 90,  h: 34 },
+  { key: "pila",   cx: 353, cy: 610, w: 76,  h: 76 },
+  { key: "bios",   cx: 587, cy: 642, w: 106, h: 36 },
+  { key: "ext",    cx: 64,  cy: 205, w: 60,  h: 350 },
+  { key: "cpufan", cx: 328, cy: 39,  w: 104, h: 38 },
+  { key: "sysfan", cx: 62,  cy: 645, w: 60,  h: 82 },
+  { key: "front",  cx: 646, cy: 878, w: 100, h: 44 }
+];
+
+/* ===== ESTADO ===== */
+const TOTAL = ITEMS.length;
+const solved = new Set();
+let fails = 0;
+let selectedKey = null;
+let draggingKey = null;
+
+const el = id => document.getElementById(id);
+const zonesEl = el("zones");
+const bankEl = el("bank");
+const feedbackEl = el("feedback");
+const winEl = el("win");
+
+const itemByKey = {};
+ITEMS.forEach(it => itemByKey[it.key] = it);
+
+const chipByKey = {};
+const zoneEls = [];
+
+/* ===== CONSTRUIR CUADROS ===== */
+function pct(v, total) { return (v / total * 100) + "%"; }
+
+function buildZones() {
+  ZONES.forEach(z => {
+    const d = document.createElement("div");
+    d.className = "zone";
+    d.dataset.key = z.key;
+    d.setAttribute("role", "button");
+    d.setAttribute("tabindex", "0");
+    d.style.left = pct(z.cx - z.w / 2, W);
+    d.style.top = pct(z.cy - z.h / 2, H);
+    d.style.width = pct(z.w, W);
+    d.style.height = pct(z.h, H);
+
+    const q = document.createElement("span");
+    q.className = "qmark";
+    q.textContent = "?";
+    d.appendChild(q);
+
+    d.addEventListener("click", () => {
+      if (d.classList.contains("solved") || d.classList.contains("locked")) return;
+      if (selectedKey) attemptPlace(selectedKey, d);
+    });
+    d.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (selectedKey) attemptPlace(selectedKey, d);
+      }
+    });
+    d.addEventListener("dragover", e => {
+      if (d.classList.contains("solved") || d.classList.contains("locked")) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      d.classList.add("over");
+    });
+    d.addEventListener("dragleave", () => d.classList.remove("over"));
+    d.addEventListener("drop", e => {
+      e.preventDefault();
+      d.classList.remove("over");
+      if (d.classList.contains("solved") || d.classList.contains("locked")) return;
+      const key = draggingKey || e.dataTransfer.getData("text/plain") || selectedKey;
+      if (key) attemptPlace(key, d);
+    });
+
+    zonesEl.appendChild(d);
+    zoneEls.push(d);
+  });
+}
+
+/* ===== CONSTRUIR FICHAS ===== */
+function buildChips() {
+  ITEMS.forEach(it => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.dataset.key = it.key;
+    b.draggable = true;
+
+    const grip = document.createElement("span");
+    grip.className = "grip";
+    grip.setAttribute("aria-hidden", "true");
+    grip.textContent = "⠿";
+
+    const label = document.createElement("span");
+    label.className = "chip-label";
+    label.textContent = it.name;
+
+    const mark = document.createElement("span");
+    mark.className = "chip-mark";
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = "✓";
+
+    b.append(grip, label, mark);
+
+    b.addEventListener("click", () => {
+      if (solved.has(it.key)) return;
+      selectedKey = (selectedKey === it.key) ? null : it.key;
+      refreshSelection();
+      if (selectedKey) {
+        setFeedback("Seleccionado «" + it.name + "». Pulsa ahora su cuadro en la placa.", "");
+      }
+    });
+    b.addEventListener("dragstart", e => {
+      if (solved.has(it.key)) { e.preventDefault(); return; }
+      draggingKey = it.key;
+      selectedKey = it.key;
+      try {
+        e.dataTransfer.setData("text/plain", it.key);
+        e.dataTransfer.effectAllowed = "move";
+      } catch (err) {}
+      b.classList.add("dragging");
+      refreshSelection();
+    });
+    b.addEventListener("dragend", () => {
+      b.classList.remove("dragging");
+      draggingKey = null;
+      refreshSelection();
+    });
+
+    bankEl.appendChild(b);
+    chipByKey[it.key] = b;
+  });
+}
+
+function refreshSelection() {
+  Object.keys(chipByKey).forEach(k => {
+    const c = chipByKey[k];
+    c.classList.toggle("selected", k === selectedKey && !solved.has(k) && !draggingKey);
+  });
+  const active = selectedKey !== null && !solved.has(selectedKey);
+  zoneEls.forEach(z => {
+    if (z.classList.contains("solved") || z.classList.contains("locked")) return;
+    z.classList.toggle("drop-ready", active);
+  });
+}
+
+/* ===== COLOCAR Y COMPROBAR ===== */
+function attemptPlace(key, zoneEl) {
+  if (solved.has(key)) return;
+  const zoneKey = zoneEl.dataset.key;
+  const item = itemByKey[key];
+
+  if (key === zoneKey) {
+    solved.add(key);
+    selectedKey = null;
+    zoneEl.classList.remove("over", "drop-ready");
+
+    // Marcar el cuadro acertado
+    zoneEl.classList.add("solved");
+    zoneEl.innerHTML = "";
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = "✓ " + item.tag;
+    zoneEl.appendChild(tag);
+    zoneEl.setAttribute("aria-label", item.name + ": correcto");
+
+    // Bloquear el resto de cuadros equivalentes (p. ej. las otras ranuras PCI-e)
+    zoneEls.forEach(z => {
+      if (z !== zoneEl && z.dataset.key === zoneKey && !z.classList.contains("solved")) {
+        z.classList.add("locked");
+        z.classList.remove("over", "drop-ready");
+        z.innerHTML = "";
+      }
+    });
+
+    // Marcar la ficha
+    const chip = chipByKey[key];
+    chip.classList.remove("selected", "wrong", "dragging");
+    chip.classList.add("placed");
+    chip.draggable = false;
+    chip.disabled = true;
+
+    setFeedback("✓ ¡Correcto! «" + item.name + "».", "ok");
+    updateStats();
+
+    if (solved.size === TOTAL) {
+      winEl.hidden = false;
+      winEl.innerHTML = "<strong>🎉 ¡Ejercicio completado!</strong>Has colocado los 16 componentes de la placa base" +
+        (fails === 0 ? " sin ningún fallo. ¡Perfecto!" : " con " + fails + (fails === 1 ? " fallo." : " fallos.")) +
+        "<br><button class='btn-ghost' type='button' id='winReset'>Volver a intentarlo</button>";
+      el("winReset").addEventListener("click", resetAll);
+    }
+  } else {
+    fails++;
+    selectedKey = null;
+    zoneEl.classList.add("bad");
+    setTimeout(() => zoneEl.classList.remove("bad"), 450);
+    const chip = chipByKey[key];
+    chip.classList.add("wrong");
+    setTimeout(() => chip.classList.remove("wrong"), 450);
+    setFeedback("✕ Incorrecto: «" + item.name + "» no va ahí. Inténtalo de nuevo.", "ko");
+    updateStats();
+  }
+  refreshSelection();
+}
+
+function setFeedback(msg, type) {
+  feedbackEl.textContent = msg;
+  feedbackEl.className = "feedback" + (type ? " " + type : "");
+}
+
+function updateStats() {
+  const ok = solved.size;
+  el("statOk").textContent = ok;
+  el("statKo").textContent = fails;
+  el("counter").textContent = ok + " / " + TOTAL;
+  el("progressBar").style.width = (ok / TOTAL * 100) + "%";
+}
+
+/* ===== REINICIAR ===== */
+function resetAll() {
+  solved.clear();
+  fails = 0;
+  selectedKey = null;
+  draggingKey = null;
+
+  Object.keys(chipByKey).forEach(k => {
+    const c = chipByKey[k];
+    c.classList.remove("placed", "selected", "wrong", "dragging");
+    c.disabled = false;
+    c.draggable = true;
+  });
+
+  zoneEls.forEach(z => {
+    z.className = "zone";
+    z.removeAttribute("aria-label");
+    z.innerHTML = "";
+    const q = document.createElement("span");
+    q.className = "qmark";
+    q.textContent = "?";
+    z.appendChild(q);
+  });
+
+  winEl.hidden = true;
+  winEl.innerHTML = "";
+  setFeedback("Elige un componente y colócalo en su sitio de la placa.", "");
+  refreshSelection();
+  updateStats();
+}
+
+el("resetBtn").addEventListener("click", resetAll);
+
+/* ===== INICIO ===== */
+buildZones();
+buildChips();
+updateStats();
+
+/* __POSE__ */
+</script>
+</body>
+</html>
