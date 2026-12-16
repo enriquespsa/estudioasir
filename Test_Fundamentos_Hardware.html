@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fundamentos de Hardware · Test de repaso</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --blue: #2563eb;
+    --indigo: #4f46e5;
+    --green: #16a34a;
+    --red: #dc2626;
+    --slate-900: #0f172a;
+    --slate-700: #334155;
+    --slate-500: #64748b;
+    --slate-400: #94a3b8;
+    --slate-200: #e2e8f0;
+    --slate-100: #f1f5f9;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--slate-900);
+    background:
+      radial-gradient(1100px 550px at 8% -10%, #dbeafe 0%, transparent 60%),
+      radial-gradient(900px 500px at 108% 5%, #ede9fe 0%, transparent 55%),
+      #f1f5f9;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Cabecera ---------- */
+  .topbar {
+    background: linear-gradient(120deg, #1e3a8a 0%, #2563eb 55%, #4f46e5 100%);
+    color: #fff;
+    box-shadow: 0 10px 30px -12px rgba(30, 58, 138, .55);
+  }
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px 24px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .logo {
+    width: 46px; height: 46px; flex: 0 0 auto;
+    border-radius: 13px;
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 1rem;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.3);
+  }
+  .brand h1 { margin: 0; font-size: 1.12rem; font-weight: 700; line-height: 1.25; }
+  .brand p { margin: 3px 0 0; font-size: .82rem; opacity: .82; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: .82rem; font-weight: 600;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.24);
+  }
+  .chip .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .chip b { font-size: .98rem; font-weight: 800; }
+  .chip.ok .dot { background: #4ade80; }
+  .chip.ko .dot { background: #f87171; }
+  .chip.blank .dot { background: #cbd5e1; }
+  .progress-track { height: 5px; background: rgba(255,255,255,.16); }
+  .progress-bar {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #34d399, #60a5fa);
+    border-radius: 0 4px 4px 0;
+    transition: width .35s ease;
+  }
+
+  /* ---------- Layout ---------- */
+  .layout {
+    max-width: 1180px;
+    margin: 26px auto 60px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+  .card {
+    background: rgba(255,255,255,.93);
+    border: 1px solid rgba(148,163,184,.25);
+    border-radius: 18px;
+    box-shadow: 0 10px 30px -12px rgba(15,23,42,.18);
+  }
+
+  /* ---------- Barra lateral ---------- */
+  .sidebar { padding: 18px; position: sticky; top: 18px; }
+  .sidebar-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .sidebar-head h2 { margin: 0; font-size: 1rem; }
+  .btn-ghost {
+    background: none; border: 1px solid #cbd5e1; color: #475569;
+    padding: 6px 11px; border-radius: 8px;
+    font-family: inherit; font-size: .78rem; font-weight: 600; cursor: pointer;
+    transition: .15s;
+  }
+  .btn-ghost:hover { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 6px 12px;
+    margin: 13px 0 14px;
+    font-size: .72rem; color: var(--slate-500);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; border: 1.5px solid; }
+  .legend .lg-ok { background: #dcfce7; border-color: #22c55e; }
+  .legend .lg-ko { background: #fee2e2; border-color: #ef4444; }
+  .legend .lg-blank { background: #f8fafc; border-color: #cbd5e1; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 8px; }
+  .qbtn {
+    aspect-ratio: 1; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc; color: #475569;
+    font-family: inherit; font-weight: 700; font-size: .84rem;
+    cursor: pointer;
+    transition: transform .12s, box-shadow .12s, background .15s, border-color .15s;
+  }
+  .qbtn:hover { transform: translateY(-1px); box-shadow: 0 4px 10px -4px rgba(15,23,42,.3); }
+  .qbtn.correct { background: #dcfce7; border-color: #22c55e; color: #166534; }
+  .qbtn.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+  .qbtn.current {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.32);
+    transform: translateY(-1px);
+  }
+  .tip {
+    margin-top: 15px; padding: 11px 13px;
+    border-radius: 12px;
+    background: #f8fafc; border: 1px dashed #cbd5e1;
+    font-size: .8rem; line-height: 1.45; color: #475569;
+  }
+  .tip strong { color: var(--slate-900); }
+  .tip.done { background: #eff6ff; border-style: solid; border-color: #bfdbfe; color: #1e3a8a; }
+
+  /* ---------- Panel de pregunta ---------- */
+  .quiz { padding: 26px 28px 22px; }
+  .quiz-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .q-badge {
+    font-size: .76rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+    color: var(--blue); background: #eff6ff; border: 1px solid #bfdbfe;
+    padding: 5px 11px; border-radius: 999px;
+  }
+  .state-badge {
+    font-size: .75rem; font-weight: 700;
+    padding: 5px 11px; border-radius: 999px;
+    background: var(--slate-100); color: var(--slate-500); border: 1px solid var(--slate-200);
+  }
+  .state-badge.correct { background: #dcfce7; color: #166534; border-color: #86efac; }
+  .state-badge.wrong { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+  .q-text {
+    margin: 0 0 20px;
+    font-size: clamp(1.1rem, 1.5vw, 1.36rem);
+    line-height: 1.45; font-weight: 700; letter-spacing: -.01em;
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    display: flex; align-items: flex-start; gap: 13px;
+    width: 100%; padding: 13px 16px;
+    text-align: left;
+    border-radius: 13px;
+    border: 1.5px solid var(--slate-200);
+    background: #fff; color: #1e293b;
+    font-family: inherit; font-size: .99rem; line-height: 1.45;
+    cursor: pointer;
+    transition: border-color .15s, background .15s, transform .12s, box-shadow .15s, opacity .2s;
+  }
+  .option:hover:not(:disabled) {
+    border-color: #93c5fd; background: #f8fbff;
+    transform: translateX(3px);
+    box-shadow: 0 6px 16px -10px rgba(37,99,235,.5);
+  }
+  .option:disabled { cursor: default; }
+  .option .letter {
+    flex: 0 0 auto;
+    width: 30px; height: 30px; margin-top: -1px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 9px;
+    background: #eef2ff; color: #4338ca;
+    font-weight: 800; font-size: .84rem;
+  }
+  .option .opt-text { flex: 1; }
+  .option .mark { align-self: center; font-weight: 900; font-size: 1.08rem; opacity: 0; transition: opacity .2s; }
+  .option.correct { background: #f0fdf4; border-color: #22c55e; color: #14532d; box-shadow: inset 0 0 0 1px #22c55e; }
+  .option.correct .letter { background: #22c55e; color: #fff; }
+  .option.correct .mark { opacity: 1; color: #16a34a; }
+  .option.wrong { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; box-shadow: inset 0 0 0 1px #ef4444; }
+  .option.wrong .letter { background: #ef4444; color: #fff; }
+  .option.wrong .mark { opacity: 1; color: #dc2626; }
+  .option.dim { opacity: .5; }
+  .option.shake { animation: shake .3s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-3px); }
+  }
+  .feedback {
+    margin-top: 18px; padding: 14px 16px;
+    border-radius: 13px; border: 1px solid;
+    font-size: .94rem; line-height: 1.5;
+    animation: pop .25s ease;
+  }
+  .feedback strong { display: block; font-size: 1rem; margin-bottom: 2px; }
+  .feedback .exp { margin-top: 5px; color: #334155; }
+  .feedback.correct { background: #f0fdf4; border-color: #86efac; color: #166534; }
+  .feedback.wrong { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+  @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .anim { animation: slideIn .2s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; }
+  .btn {
+    padding: 11px 18px; border-radius: 11px;
+    border: 1.5px solid #cbd5e1; background: #fff; color: var(--slate-700);
+    font-family: inherit; font-weight: 700; font-size: .92rem; cursor: pointer;
+    transition: .15s;
+  }
+  .btn:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; }
+  .btn:disabled { opacity: .38; cursor: not-allowed; }
+  .btn.primary {
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    border-color: transparent; color: #fff;
+    box-shadow: 0 8px 18px -8px rgba(37,99,235,.7);
+  }
+  .btn.primary:hover:not(:disabled) { filter: brightness(1.08); background: linear-gradient(135deg, #2563eb, #4f46e5); }
+  .hint { margin: 16px 0 0; text-align: center; font-size: .76rem; color: var(--slate-400); }
+  kbd {
+    display: inline-block;
+    padding: 1px 6px; border-radius: 5px;
+    background: var(--slate-100); border: 1px solid #cbd5e1; border-bottom-width: 2px;
+    font-family: inherit; font-size: .73rem; font-weight: 600; color: #475569;
+  }
+
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; gap: 16px; margin-top: 18px; }
+    .sidebar { position: static; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); }
+    .tip { margin-top: 12px; }
+  }
+  @media (max-width: 560px) {
+    .topbar-inner { padding: 16px 16px 14px; }
+    .layout { padding: 0 12px; margin-bottom: 40px; }
+    .quiz { padding: 20px 16px 18px; }
+    .sidebar { padding: 14px; }
+    .option { padding: 11px 12px; gap: 10px; font-size: .95rem; }
+    .brand h1 { font-size: 1rem; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">FH</div>
+      <div>
+        <h1>Fundamentos de Hardware · Test de repaso</h1>
+        <p>49 preguntas tipo test · corrección inmediata</p>
+      </div>
+    </div>
+    <div class="stats">
+      <span class="chip ok"><span class="dot"></span>Aciertos <b id="statOk">0</b></span>
+      <span class="chip ko"><span class="dot"></span>Fallos <b id="statKo">0</b></span>
+      <span class="chip blank"><span class="dot"></span>Sin contestar <b id="statBlank">49</b></span>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+</header>
+
+<main class="layout">
+  <aside class="sidebar card">
+    <div class="sidebar-head">
+      <h2>Preguntas</h2>
+      <button class="btn-ghost" id="resetBtn" type="button">Reiniciar test</button>
+    </div>
+    <div class="legend">
+      <span><i class="lg-ok"></i>Correcta</span>
+      <span><i class="lg-ko"></i>Fallada</span>
+      <span><i class="lg-blank"></i>Sin contestar</span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="tip" id="tip"></div>
+  </aside>
+
+  <section class="quiz card">
+    <div id="quizInner">
+      <div class="quiz-head">
+        <span class="q-badge" id="qBadge"></span>
+        <span class="state-badge" id="stateBadge">Sin contestar</span>
+      </div>
+      <h2 class="q-text" id="qText"></h2>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback" hidden></div>
+    </div>
+    <div class="nav">
+      <button class="btn" id="prevBtn" type="button">← Anterior</button>
+      <button class="btn primary" id="nextBtn" type="button">Siguiente →</button>
+    </div>
+    <p class="hint">Atajos: <kbd>←</kbd> <kbd>→</kbd> para moverte · <kbd>1</kbd>–<kbd>4</kbd> o <kbd>A</kbd>–<kbd>D</kbd> para responder</p>
+  </section>
+</main>
+
+<script>
+/* ===== PREGUNTAS ===== */
+const QUESTIONS = [
+{q:"Algunos factores de forma de las cajas de ordenador son…",o:["Supertorre y torre.","Slimline y Barebone.","LightBox y Barebone.","Ninguna de las respuestas anteriores es correcta."],c:1,e:"Según el tema, los factores de forma de cajas de ordenador son Slimline, sobremesa, minitorre y torre, servidor y Barebone. «Supertorre» no aparece en la teoría y «LightBox» no existe como formato."},
+{q:"En una fuente de alimentación el trabajo se realiza en varias fases. ¿Cuál es el orden correcto?",o:["Filtro, rectificador, transformador y regulador.","Transformador, rectificador, regulador y filtro.","Regulador, rectificador, regulador y transformador.","Transformador, rectificador, filtro y regulador."],c:3,e:"Primero el transformador reduce la tensión alterna, después el rectificador la convierte en continua, el filtro elimina el rizado y por último el regulador estabiliza la tensión de salida."},
+{q:"¿Qué tipos de conectores salen de la fuente de alimentación?",o:["Todas las demás respuestas son correctas.","+/-12 voltios para los motores.","+/-5 voltios.","+3,3 voltios."],c:0,e:"Una fuente de alimentación ATX proporciona +3,3 V, +5 V, +12 V, −12 V (y −5 V en modelos antiguos); por tanto, todas las opciones anteriores son correctas."},
+{q:"El factor de forma AT…",o:["Es el más utilizado en la actualidad.","Se utilizaba en los ordenadores con procesador 386 o 486.","Es el sustituto del ATX.","Tiene una circulación de aire muy buena."],c:1,e:"El formato AT (y Baby AT) se usó en equipos 286, 386 y 486; fue sustituido por el ATX."},
+{q:"¿Qué mejoras ofrece ATX con respecto a AT?",o:["Facilita la conexión de periféricos.","Ofrece una mejor refrigeración interna.","Todas las respuestas son falsas.","Las respuestas a) y b) son correctas."],c:3,e:"ATX integra en la placa los conectores externos (facilita conectar periféricos) y mejora la ventilación con el flujo de aire del ventilador de la CPU y la fuente."},
+{q:"¿Qué afirmación es cierta respecto del factor de forma ITX?",o:["Fue respaldado por la marca VIA.","Está diseñado para mini-PC.","También existen de tipo mini-ITX y nano-ITX.","Todas las afirmaciones son ciertas."],c:3,e:"ITX fue impulsado por VIA para equipos pequeños (mini-PC) y tiene variantes mini-ITX, nano-ITX y pico-ITX."},
+{q:"Los principales tipos de zócalo (socket) de CPU son:",o:["ZIF, LGA y Slot.","FIZ, LGA y SEC.","ALU, UC y registros.","Intel y AMD."],c:0,e:"Los zócalos de CPU se clasifican principalmente en ZIF (pines), LGA (contactos planos) y Slot (ranura)."},
+{q:"El puente sur del chipset…",o:["Todas las afirmaciones son verdaderas.","Se encarga de comunicar los buses PCI e ISA con el puente norte.","Se encarga de comunicar los periféricos con el puente norte.","También se llama south bridge."],c:0,e:"El puente sur (south bridge) comunica los periféricos y buses más lentos (PCI, ISA, USB, IDE…) con el puente norte; por eso todas las afirmaciones son verdaderas."},
+{q:"Dependiendo de la variante de ranuras de memoria DIMM, el número de contactos que tiene es:",o:["168, 184, 240 y 288.","100, 150, 200 y 250.","186, 188, 288 y 388.","148, 186, 204 y 208."],c:0,e:"DIMM de 168 contactos (SDRAM), 184 (DDR), 240 (DDR2/DDR3) y 288 (DDR4)."},
+{q:"Las ranuras de expansión AGP…",o:["Suelen ser de color blanco.","Se utilizaban principalmente para conectar la tarjeta gráfica.","Se utilizaban principalmente para conectar la tarjeta de sonido.","Son más lentas que las EISA."],c:1,e:"AGP (Accelerated Graphics Port) era una ranura dedicada a la tarjeta gráfica; solía ser de color marrón o verde, no blanca."},
+{q:"Las ranuras de expansión PCI-e…",o:["Son iguales que las PCI pero para ordenadores portátiles.","No permiten conexión en caliente.","Tienen diferentes versiones dependiendo del número de «lanes» (1x, 4x, 8x…).","Sólo permiten la conexión de tarjetas gráficas."],c:2,e:"PCI Express es serie, admite conexión en caliente y tiene distintos tamaños según el número de carriles (x1, x4, x8, x16…)."},
+{q:"¿Qué es un «jumper»?",o:["Es un pincho o clavija rígida y metálica que sobresale de la placa base.","Es un conector para que hagan contacto dos pines y configurar la placa base.","Las respuestas a) y b) son ciertas.","Las respuestas a) y b) son falsas."],c:1,e:"Un jumper es una pequeña pieza (generalmente de plástico con contacto metálico) que se coloca sobre dos pines para cerrar un circuito y configurar la placa."},
+{q:"¿Qué es el estándar IEEE 1394?",o:["Es el puerto FireWire.","Es el puerto USB.","Es el puerto PS/2.","Es el puerto eSATA."],c:0,e:"IEEE 1394 es el estándar del puerto FireWire (i.LINK en Sony), usado para vídeo digital y periféricos de alta velocidad."},
+{q:"¿Qué tipos de conectores pueden tener principalmente los monitores?",o:["AGP y PCI.","DVI, VGA y HDMI.","VGA y USB.","Firewire y USB."],c:1,e:"Los monitores usan conectores de vídeo como VGA (analógico), DVI y HDMI (digitales)."},
+{q:"¿Qué otro nombre recibe el conector IDE?",o:["SATA.","IEEE.","USB.","PATA."],c:3,e:"IDE (Integrated Drive Electronics) también se conoce como PATA (Parallel ATA), frente al serie SATA."},
+{q:"Los conectores de alimentación de la placa base…",o:["Tiene 24 pines en sus versiones más modernas (EATX).","Tiene 20 pines en su versión EATX.","Tiene 24 pines en su versión EPS.","Tiene 24 pines en su versión ATX."],c:0,e:"El tema indica que el conector EATX de 24 pines es actualmente el más usado y se está imponiendo al habitual ATX de 20 pines. Los conectores EPS tienen 8 pines (o 4) y suministran la energía directamente al procesador."},
+{q:"¿Qué es el FSB?",o:["Es el bus que comunica el procesador y la caché L1 con la caché L2.","Es el bus que comunica la caché L1 con la caché L2.","Es el bus que comunica el procesador y la placa base.","Es el bus trasero del ordenador."],c:2,e:"El FSB (Front Side Bus) es el bus frontal que conecta el procesador con el puente norte de la placa base. El bus trasero (BSB) comunica la CPU con la caché L2."},
+{q:"¿Qué materiales se utilizan principalmente para fabricar los semiconductores de un procesador?",o:["Aluminio y cobre.","Silicio y arseniuro de galio.","Las respuestas a) y b) son correctas.","Oro y plata."],c:1,e:"Los semiconductores se fabrican principalmente con silicio y arseniuro de galio; el aluminio y el cobre se usan para conexiones, no como semiconductor."},
+{q:"¿Qué es el «overclocking»?",o:["Es cuando el reloj del sistema no está en hora.","Es una técnica por la que el procesador funciona a una frecuencia menor que para la que está diseñado.","Es una técnica por la que el procesador funciona a una frecuencia mayor que para la que está diseñado.","Es el bloqueo que se produce en el procesador por carga excesiva de trabajo."],c:2,e:"El overclocking consiste en hacer funcionar el procesador (o la memoria/gráfica) a una frecuencia superior a la de fábrica."},
+{q:"Los módulos de memoria DIMM de 240 contactos…",o:["Sólo sirven para memorias DDR2 y DDR3.","Sirven para todos los tipos de memoria DDR-X.","Sólo sirven para memorias DDR4.","Sólo sirven para memorias DDR1."],c:0,e:"Los DIMM de 240 contactos se usan para DDR2 y DDR3 (con muescas distintas para no confundirlas). DDR4 usa 288 contactos y DDR1 usaba 184."},
+{q:"¿Qué otro nombre recibe la memoria DDR2-600?",o:["PC2-4800.","PC3-4800.","PC2-6400.","PC3-6400."],c:0,e:"DDR2-600 transfiere 600 MT/s × 8 bytes = 4800 MB/s, por eso se denomina PC2-4800."},
+{q:"Los módulos de memoria RAM que tienen chips de almacenamiento por ambas caras se llaman…",o:["ECC.","Buffered.","Registered.","Double side."],c:3,e:"Los módulos con chips en las dos caras se llaman «double side» (doble cara). ECC, buffered y registered se refieren a técnicas de fiabilidad o buffering."},
+{q:"¿Qué es la latencia CAS de los módulos de memoria RAM?",o:["Es una pequeña vibración que tienen cuando trabajan con una gran demanda de trabajo.","Es el tiempo que pasa desde que se les pide que lean un dato hasta que lo tienen listo en sus pines de salida.","Es el tiempo que pasa entre una petición y otra de datos.","Es el tiempo que pasa desde que se enciende el ordenador hasta que el módulo de memoria está operativo."],c:1,e:"La latencia CAS (CL) es el tiempo que transcurre desde que se solicita un dato hasta que está disponible en los pines de salida."},
+{q:"¿Cómo se llama el procesador que llevan las potentes tarjetas gráficas actuales?",o:["CPU.","AGP.","GPU.","FSB."],c:2,e:"GPU (Graphics Processing Unit) es el procesador de la tarjeta gráfica."},
+{q:"La tecnología que permite conectar dos tarjetas gráficas para unir su potencial se denomina…",o:["SLI.","Crossfire.","Las respuestas a) y b) son correctas.","Ninguna de las otras respuestas es correcta."],c:2,e:"SLI (NVIDIA) y CrossFire (AMD) son las dos tecnologías que permiten enlazar varias tarjetas gráficas."},
+{q:"¿Qué es una tarjeta de red WIFI?",o:["Aquella tarjeta de red que se conecta al ordenador con un conector USB.","Aquella tarjeta de red que no tiene conector RJ45.","Aquella tarjeta de red que no tiene antena.","Aquella tarjeta de red que envía los datos a través de ondas de radio."],c:3,e:"Wi-Fi es una red inalámbrica: transmite los datos mediante ondas de radio. Puede conectarse por USB, PCI, etc., y normalmente lleva antena."},
+{q:"¿Cuáles son las operaciones básicas de una tarjeta de sonido?",o:["Reproducción y grabación.","Grabación, reproducción y síntesis.","Entrada de audio, salida de audio y reconocimiento de voz.","Ninguna de las respuestas anteriores es cierta."],c:1,e:"Las funciones básicas de una tarjeta de sonido son la grabación (digitalizar sonido), la reproducción (convertir digital en analógico) y la síntesis (generar sonido, p. ej. MIDI)."},
+{q:"Las tarjetas capturadoras de vídeo…",o:["Sirven para sintonizar los canales de televisión y verlos en el ordenador.","Sirven para encriptar los ficheros de vídeo.","Sirven para capturar una señal de vídeo analógico y transformarlo en digital.","Sirven para visualizar mejor los vídeos bajados de Internet."],c:2,e:"Una capturadora de vídeo digitaliza una señal de vídeo analógica (por ejemplo, de una cámara o reproductor) para poder trabajarla en el ordenador. Sintonizar la TV es función de la sintonizadora."},
+{q:"¿Cuántos motores tiene un disco duro tradicional (mecánico)?",o:["Ninguno.","Uno, el que hace girar los platos.","Dos, el que hace girar los platos y el que mueve las cabezas de lectura/escritura.","Uno, el que mueve los brazos (y cabezas) de lectura/escritura."],c:2,e:"Un disco duro mecánico tiene dos motores: el del husillo que hace girar los platos y el del actuador que mueve las cabezas."},
+{q:"La geometría de un disco duro…",o:["Indica el número real de cabezas, cilindros y sectores del disco.","Permite calcular la capacidad del disco duro.","Las respuestas a) y b) son falsas.","Las respuestas a) y b) son correctas."],c:3,e:"La geometría (cabezas, cilindros y sectores) describe la organización física del disco y permite calcular su capacidad: C × H × S × 512 bytes."},
+{q:"¿Qué es el espacio sin particionar del disco duro?",o:["Es la zona del disco que no ha sido formateada.","Es la zona del disco donde no se ha definido ninguna partición.","Es la zona del disco duro donde no se ha instalado ningún sistema operativo.","Es la zona del disco duro que no contiene ningún dato."],c:1,e:"El espacio sin particionar es la parte del disco que no pertenece a ninguna partición definida en la tabla de particiones."},
+{q:"Los discos duros IDE…",o:["Distinguían entre disco maestro y disco esclavo.","Se conectan a los mismos conectores que los discos SATA.","Las respuestas a) y b) son falsas.","Las respuestas a) y b) son correctas."],c:0,e:"En IDE/PATA se configuraban como maestro o esclavo mediante jumpers (o cable select) al compartir el cable. SATA usa conectores y cables distintos."},
+{q:"Los discos duros externos…",o:["Siempre necesitan una conexión eléctrica.","Suelen tener un tamaño de 1,8\", de 2,5\" o de 3,5\".","Se conectan solamente por eSATA.","Se conectan solamente por USB."],c:1,e:"Los discos externos suelen ser de 1,8\", 2,5\" o 3,5\"; se conectan por USB, eSATA, FireWire… y los de 2,5\" a menudo no necesitan alimentación externa."},
+{q:"Los discos duros SCSI…",o:["Ofrecen mejor rendimiento y fiabilidad que los discos IDE.","Soportan menos dispositivos que los discos IDE.","Las respuestas a) y b) son ciertas.","Las respuestas a) y b) son falsas."],c:0,e:"SCSI ofrece mayor rendimiento y fiabilidad que IDE y permite más dispositivos (7 o 15 por canal, frente a 2 por canal IDE)."},
+{q:"¿Para qué se utilizaban los disquetes?",o:["Para iniciar el sistema y como medio de almacenamiento extraíble.","Sólo para iniciar el sistema.","Para distribuir software y guardar ficheros temporales.","Para realizar copias de seguridad en los servidores."],c:2,e:"Según el tema, los disquetes o discos flexibles fueron durante años el sistema esencial de almacenamiento y de distribución de software."},
+{q:"¿Qué velocidad de transferencia tiene un CD 1x?",o:["150 KB/s.","1500 KB/s.","Ningún CD funcionó nunca a 1x, al menos funcionaban a 12x.","5 MB/s."],c:0,e:"La velocidad base (1x) de un CD-ROM es de 150 KB/s. Un DVD 1x es 1,32 MB/s."},
+{q:"Un DVD 10 tiene…",o:["Una cara y una capa.","Dos caras y dos capas.","Una cara y dos capas.","Una capa y dos caras."],c:3,e:"El DVD-10 tiene una capa y dos caras (≈ 9,4 GB). El DVD-9 es una cara y dos capas; el DVD-18, dos caras y dos capas."},
+{q:"El Blu-ray…",o:["Tiene una capacidad de 25 GB para una capa y 50 GB para doble capa.","Recibe ese nombre porque el rayo que utiliza es de color azul/violeta.","Las respuestas a) y b) son correctas.","Tiene una capacidad de 100 GB, que es única para todos los modelos."],c:2,e:"El Blu-ray usa un láser azul-violeta y almacena 25 GB por capa (50 GB de doble capa)."},
+{q:"El teclado…",o:["Es un periférico de salida.","Dispone de muelles o gomas para que sus teclas recuperen su posición.","Las respuestas a) y b) son correctas.","Se inventaron antes que las máquinas de escribir eléctricas."],c:1,e:"El teclado es un periférico de entrada y cada tecla lleva un muelle o membrana para volver a su posición."},
+{q:"El ratón…",o:["Es un periférico de entrada.","Disponen de una bola para detectar el movimiento, incluso los ratones láser tienen una pequeña bola sobre la que incide el láser.","Siempre ha utilizado un conector de tipo USB.","Todas las respuestas anteriores son falsas."],c:0,e:"El ratón es un periférico de entrada de uso manual. Los modelos actuales detectan el movimiento mediante un rayo de luz que se refleja en la superficie, sin bola."},
+{q:"El escáner…",o:["Convierte imágenes a formato digital.","Convierte textos a formato digital.","Convierte sonidos a formato digital.","Las respuestas a) y b) son correctas."],c:3,e:"El escáner digitaliza imágenes y documentos con texto (con OCR se obtiene texto editable); no convierte sonido."},
+{q:"El monitor…",o:["Es un periférico de salida sin el que el ordenador no puede arrancar.","Ha utilizado varios sistemas como el VGA, LCD o TFT.","Sólo se puede denominar así si tiene un tubo de rayos catódicos, y los planos no se pueden considerar monitores como tal.","Las respuestas a) y b) son correctas."],c:1,e:"El monitor es un periférico de salida (el ordenador arranca sin él) y ha usado tecnologías como CRT (VGA), LCD o TFT."},
+{q:"Las impresoras matriciales…",o:["Utilizan inyectores de tinta para imprimir.","Son parecidas a las impresoras láser, pero utilizan calor para fijar la tinta al papel.","Todavía siguen utilizándose porque son muy silenciosas.","Son un tipo de impresoras de impacto."],c:3,e:"Las matriciales (de agujas) son impresoras de impacto: golpean una cinta entintada contra el papel. Son ruidosas y aún se usan para copias con papel carbón."},
+{q:"Los periféricos de entrada/salida puros…",o:["Permiten la entrada y salida de información en el ordenador, almacenando temporalmente dicha información para que no se pierda.","Permiten la entrada y salida de información en el ordenador, sin almacenar dicha información, ya que no es su objetivo.","Permiten la entrada y salida de información en el ordenador, pero sólo almacenan la información cuando es de entrada.","Permiten la entrada y salida de información en el ordenador, pero sólo almacenan la información cuando es de salida."],c:1,e:"Los periféricos de E/S puros (módem, tarjeta de red, pantalla táctil…) envían y reciben información sin almacenarla; si almacenan datos, son de almacenamiento."},
+{q:"Un conmutador (switch)…",o:["Actúa en el nivel 1 del modelo OSI.","Actúa en el nivel 2 del modelo OSI.","Actúa en el nivel 3 del modelo OSI.","Actúa en el nivel 4 del modelo OSI."],c:1,e:"Un switch trabaja en el nivel 2 (enlace de datos) del modelo OSI, usando direcciones MAC. Un router actúa en el nivel 3."},
+{q:"La seguridad física de la información…",o:["Se ocupa de los riesgos que no tengan que ver con fallos de hardware o del robo de material.","Trata los riesgos de los datos que no vienen promovidos ni por un error físico ni por uno lógico.","Suministra protección ante accesos no autorizados y daños en las instalaciones de la organización y de la información.","Todas las respuestas anteriores son correctas."],c:2,e:"La seguridad física protege las instalaciones y los equipos frente a accesos no autorizados, daños, robo, incendios, etc."},
+{q:"Para conseguir «seguridad de los datos» se toman las siguientes medidas:",o:["Formación del personal y uso de antivirus.","Creación de copias de seguridad y gestión de la ingeniería social.","Adecuación de los locales donde se sitúan los servidores y formación del personal.","Discos duros redundantes y protección contra el malware."],c:1,e:"El tema incluye dentro de la seguridad de los datos medidas como la formación del personal, las copias de seguridad, la política de restricción de derechos y la gestión de la ingeniería social. Las demás opciones mezclan medidas de seguridad física o lógica."},
+{q:"¿Qué peligros puede provocar una descarga electrostática al manipular un sistema informático?",o:["Degradar o destruir un dispositivo semiconductor.","Daños graves en la salud de la persona que lo está manipulando.","Degradación o destrucción de la instalación eléctrica del edificio donde tenga lugar la actividad.","Las respuestas a) y b) son correctas."],c:0,e:"Una descarga electrostática (ESD) puede dañar o destruir componentes semiconductores (chips, memorias, placas), aunque a veces el daño es latente."},
+{q:"¿Cuáles son medidas para prevenir las descargas electrostáticas al manipular sistemas informáticos?",o:["Descargarnos previamente tocando algo metálico y usar zapatos con suela de goma.","Colocar los componentes del ordenador en una superficie que no esté conectada a tierra y no tocar los contactos ni los circuitos.","Usar brazaletes antiestáticos y disminuir la humedad ambiental.","Transportar y almacenar los productos en bolsas antiestáticas y evitar tocar los contactos de chips y tarjetas."],c:3,e:"Usar bolsas antiestáticas y no tocar contactos son medidas correctas. La suela de goma aísla (no descarga), la superficie debe estar conectada a tierra y la humedad debe aumentarse, no disminuirse."},
+];
+
+/* ===== APLICACIÓN ===== */
+const LETTERS = ["A", "B", "C", "D"];
+const N = QUESTIONS.length;
+const STORAGE_KEY = "fh-test-hardware-v1";
+
+const el = id => document.getElementById(id);
+const optionsEl = el("options");
+const feedbackEl = el("feedback");
+const quizInner = el("quizInner");
+const quizEl = document.querySelector(".quiz");
+const gridEl = el("grid");
+const gridBtns = [];
+
+let answers = new Array(N).fill(null);
+let current = 0;
+
+/* --- Persistencia --- */
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(answers)); } catch (e) {}
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (Array.isArray(data) && data.length === N) {
+      answers = data.map(v => (Number.isInteger(v) && v >= 0 && v < 4) ? v : null);
+    }
+  } catch (e) {}
+}
+
+/* --- Cuadrícula de navegación --- */
+function buildGrid() {
+  for (let i = 0; i < N; i++) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "qbtn";
+    b.textContent = i + 1;
+    b.addEventListener("click", () => go(i, true));
+    gridEl.appendChild(b);
+    gridBtns.push(b);
+  }
+}
+
+function updateGrid() {
+  gridBtns.forEach((b, i) => {
+    const a = answers[i];
+    const state = a === null ? "blank" : (a === QUESTIONS[i].c ? "correct" : "wrong");
+    b.classList.toggle("current", i === current);
+    b.classList.toggle("correct", state === "correct");
+    b.classList.toggle("wrong", state === "wrong");
+    const label = state === "correct" ? "correcta" : state === "wrong" ? "fallada" : "sin contestar";
+    b.setAttribute("aria-label", "Pregunta " + (i + 1) + ": " + label);
+    b.setAttribute("aria-current", i === current ? "true" : "false");
+  });
+}
+
+/* --- Estadísticas --- */
+function updateStats() {
+  let ok = 0, ko = 0;
+  answers.forEach((a, i) => {
+    if (a === null) return;
+    if (a === QUESTIONS[i].c) ok++; else ko++;
+  });
+  const blank = N - ok - ko;
+  el("statOk").textContent = ok;
+  el("statKo").textContent = ko;
+  el("statBlank").textContent = blank;
+  el("progressBar").style.width = ((N - blank) / N * 100) + "%";
+
+  const tip = el("tip");
+  if (blank === 0) {
+    const pct = Math.round(ok / N * 100);
+    tip.className = "tip done";
+    tip.innerHTML = "<strong>Test completado</strong><br>Has acertado <strong>" + ok +
+      "</strong> de " + N + " preguntas (<strong>" + pct + " %</strong>).";
+  } else {
+    tip.className = "tip";
+    tip.innerHTML = "<strong>Corrección al instante:</strong> elige una opción y se marcará en verde o rojo. Puedes saltar a cualquier pregunta desde la cuadrícula.";
+  }
+}
+
+/* --- Render de la pregunta --- */
+function render() {
+  const q = QUESTIONS[current];
+  const ans = answers[current];
+
+  quizInner.classList.remove("anim");
+  void quizInner.offsetWidth;
+  quizInner.classList.add("anim");
+
+  el("qBadge").textContent = "Pregunta " + (current + 1) + " de " + N;
+
+  const badge = el("stateBadge");
+  if (ans === null) {
+    badge.textContent = "Sin contestar";
+    badge.className = "state-badge";
+  } else if (ans === q.c) {
+    badge.textContent = "✓ Correcta";
+    badge.className = "state-badge correct";
+  } else {
+    badge.textContent = "✕ Incorrecta";
+    badge.className = "state-badge wrong";
+  }
+
+  el("qText").textContent = q.q;
+  optionsEl.innerHTML = "";
+
+  q.o.forEach((text, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option";
+
+    const letter = document.createElement("span");
+    letter.className = "letter";
+    letter.textContent = LETTERS[i];
+
+    const txt = document.createElement("span");
+    txt.className = "opt-text";
+    txt.textContent = text;
+
+    const mark = document.createElement("span");
+    mark.className = "mark";
+
+    btn.append(letter, txt, mark);
+
+    if (ans === null) {
+      btn.addEventListener("click", () => choose(i));
+    } else {
+      btn.disabled = true;
+      if (i === q.c) {
+        btn.classList.add("correct");
+        mark.textContent = "✓";
+      } else if (i === ans) {
+        btn.classList.add("wrong");
+        mark.textContent = "✕";
+      } else {
+        btn.classList.add("dim");
+      }
+    }
+    optionsEl.appendChild(btn);
+  });
+
+  if (ans === null) {
+    feedbackEl.hidden = true;
+    feedbackEl.className = "feedback";
+    feedbackEl.innerHTML = "";
+  } else {
+    const ok = ans === q.c;
+    feedbackEl.hidden = false;
+    feedbackEl.className = "feedback " + (ok ? "correct" : "wrong");
+    feedbackEl.innerHTML = "";
+    const title = document.createElement("strong");
+    title.textContent = ok
+      ? "✓ ¡Correcto!"
+      : "✕ Incorrecto. La respuesta correcta es la " + LETTERS[q.c] + ".";
+    const exp = document.createElement("div");
+    exp.className = "exp";
+    exp.textContent = q.e;
+    feedbackEl.append(title, exp);
+  }
+
+  el("prevBtn").disabled = current === 0;
+  el("nextBtn").disabled = current === N - 1;
+
+  updateGrid();
+  updateStats();
+}
+
+/* --- Acciones --- */
+function choose(i) {
+  if (answers[current] !== null) return;
+  answers[current] = i;
+  save();
+  render();
+  if (i !== QUESTIONS[current].c) {
+    const wrongBtn = optionsEl.querySelector(".option.wrong");
+    if (wrongBtn) wrongBtn.classList.add("shake");
+  }
+}
+
+function go(i, scroll) {
+  if (i < 0 || i >= N) return;
+  current = i;
+  render();
+  if (scroll && window.matchMedia("(max-width: 860px)").matches) {
+    quizEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+el("prevBtn").addEventListener("click", () => go(current - 1));
+el("nextBtn").addEventListener("click", () => go(current + 1));
+
+el("resetBtn").addEventListener("click", () => {
+  if (!confirm("¿Seguro que quieres reiniciar el test y borrar todas tus respuestas?")) return;
+  answers = new Array(N).fill(null);
+  current = 0;
+  save();
+  render();
+});
+
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  if (k === "ArrowLeft") { e.preventDefault(); go(current - 1); }
+  else if (k === "ArrowRight") { e.preventDefault(); go(current + 1); }
+  else if (/^[1-4]$/.test(k)) { choose(Number(k) - 1); }
+  else if (/^[a-dA-D]$/.test(k)) { choose(k.toLowerCase().charCodeAt(0) - 97); }
+});
+
+/* --- Inicio --- */
+load();
+buildGrid();
+render();
+</script>
+</body>
+</html>
