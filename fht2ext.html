@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fundamentos de Hardware · Test de repaso (Temas 3 y 4)</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --blue: #2563eb;
+    --indigo: #4f46e5;
+    --green: #16a34a;
+    --red: #dc2626;
+    --slate-900: #0f172a;
+    --slate-700: #334155;
+    --slate-500: #64748b;
+    --slate-400: #94a3b8;
+    --slate-200: #e2e8f0;
+    --slate-100: #f1f5f9;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--slate-900);
+    background:
+      radial-gradient(1100px 550px at 8% -10%, #dbeafe 0%, transparent 60%),
+      radial-gradient(900px 500px at 108% 5%, #ede9fe 0%, transparent 55%),
+      #f1f5f9;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Cabecera ---------- */
+  .topbar {
+    background: linear-gradient(120deg, #1e3a8a 0%, #2563eb 55%, #4f46e5 100%);
+    color: #fff;
+    box-shadow: 0 10px 30px -12px rgba(30, 58, 138, .55);
+  }
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px 24px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .logo {
+    width: 46px; height: 46px; flex: 0 0 auto;
+    border-radius: 13px;
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 1rem;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.3);
+  }
+  .brand h1 { margin: 0; font-size: 1.12rem; font-weight: 700; line-height: 1.25; }
+  .brand p { margin: 3px 0 0; font-size: .82rem; opacity: .82; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: .82rem; font-weight: 600;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.24);
+  }
+  .chip .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .chip b { font-size: .98rem; font-weight: 800; }
+  .chip.ok .dot { background: #4ade80; }
+  .chip.ko .dot { background: #f87171; }
+  .chip.blank .dot { background: #cbd5e1; }
+  .progress-track { height: 5px; background: rgba(255,255,255,.16); }
+  .progress-bar {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #34d399, #60a5fa);
+    border-radius: 0 4px 4px 0;
+    transition: width .35s ease;
+  }
+
+  /* ---------- Layout ---------- */
+  .layout {
+    max-width: 1180px;
+    margin: 26px auto 60px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+  .card {
+    background: rgba(255,255,255,.93);
+    border: 1px solid rgba(148,163,184,.25);
+    border-radius: 18px;
+    box-shadow: 0 10px 30px -12px rgba(15,23,42,.18);
+  }
+
+  /* ---------- Barra lateral ---------- */
+  .sidebar { padding: 18px; position: sticky; top: 18px; }
+  .sidebar-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .sidebar-head h2 { margin: 0; font-size: 1rem; }
+  .btn-ghost {
+    background: none; border: 1px solid #cbd5e1; color: #475569;
+    padding: 6px 11px; border-radius: 8px;
+    font-family: inherit; font-size: .78rem; font-weight: 600; cursor: pointer;
+    transition: .15s;
+  }
+  .btn-ghost:hover { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 6px 12px;
+    margin: 13px 0 14px;
+    font-size: .72rem; color: var(--slate-500);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; border: 1.5px solid; }
+  .legend .lg-ok { background: #dcfce7; border-color: #22c55e; }
+  .legend .lg-ko { background: #fee2e2; border-color: #ef4444; }
+  .legend .lg-blank { background: #f8fafc; border-color: #cbd5e1; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 8px; }
+  .qbtn {
+    aspect-ratio: 1; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 10px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc; color: #475569;
+    font-family: inherit; font-weight: 700; font-size: .84rem;
+    cursor: pointer;
+    transition: transform .12s, box-shadow .12s, background .15s, border-color .15s;
+  }
+  .qbtn:hover { transform: translateY(-1px); box-shadow: 0 4px 10px -4px rgba(15,23,42,.3); }
+  .qbtn.correct { background: #dcfce7; border-color: #22c55e; color: #166534; }
+  .qbtn.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+  .qbtn.current {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.32);
+    transform: translateY(-1px);
+  }
+  .tip {
+    margin-top: 15px; padding: 11px 13px;
+    border-radius: 12px;
+    background: #f8fafc; border: 1px dashed #cbd5e1;
+    font-size: .8rem; line-height: 1.45; color: #475569;
+  }
+  .tip strong { color: var(--slate-900); }
+  .tip.done { background: #eff6ff; border-style: solid; border-color: #bfdbfe; color: #1e3a8a; }
+
+  /* ---------- Panel de pregunta ---------- */
+  .quiz { padding: 26px 28px 22px; }
+  .quiz-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .q-badge {
+    font-size: .76rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+    color: var(--blue); background: #eff6ff; border: 1px solid #bfdbfe;
+    padding: 5px 11px; border-radius: 999px;
+  }
+  .state-badge {
+    font-size: .75rem; font-weight: 700;
+    padding: 5px 11px; border-radius: 999px;
+    background: var(--slate-100); color: var(--slate-500); border: 1px solid var(--slate-200);
+  }
+  .state-badge.correct { background: #dcfce7; color: #166534; border-color: #86efac; }
+  .state-badge.wrong { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+  .q-text {
+    margin: 0 0 20px;
+    font-size: clamp(1.1rem, 1.5vw, 1.36rem);
+    line-height: 1.45; font-weight: 700; letter-spacing: -.01em;
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    display: flex; align-items: flex-start; gap: 13px;
+    width: 100%; padding: 13px 16px;
+    text-align: left;
+    border-radius: 13px;
+    border: 1.5px solid var(--slate-200);
+    background: #fff; color: #1e293b;
+    font-family: inherit; font-size: .99rem; line-height: 1.45;
+    cursor: pointer;
+    transition: border-color .15s, background .15s, transform .12s, box-shadow .15s, opacity .2s;
+  }
+  .option:hover:not(:disabled) {
+    border-color: #93c5fd; background: #f8fbff;
+    transform: translateX(3px);
+    box-shadow: 0 6px 16px -10px rgba(37,99,235,.5);
+  }
+  .option:disabled { cursor: default; }
+  .option .letter {
+    flex: 0 0 auto;
+    width: 30px; height: 30px; margin-top: -1px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 9px;
+    background: #eef2ff; color: #4338ca;
+    font-weight: 800; font-size: .84rem;
+  }
+  .option .opt-text { flex: 1; }
+  .option .mark { align-self: center; font-weight: 900; font-size: 1.08rem; opacity: 0; transition: opacity .2s; }
+  .option.correct { background: #f0fdf4; border-color: #22c55e; color: #14532d; box-shadow: inset 0 0 0 1px #22c55e; }
+  .option.correct .letter { background: #22c55e; color: #fff; }
+  .option.correct .mark { opacity: 1; color: #16a34a; }
+  .option.wrong { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; box-shadow: inset 0 0 0 1px #ef4444; }
+  .option.wrong .letter { background: #ef4444; color: #fff; }
+  .option.wrong .mark { opacity: 1; color: #dc2626; }
+  .option.dim { opacity: .5; }
+  .option.shake { animation: shake .3s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-3px); }
+  }
+  .feedback {
+    margin-top: 18px; padding: 14px 16px;
+    border-radius: 13px; border: 1px solid;
+    font-size: .94rem; line-height: 1.5;
+    animation: pop .25s ease;
+  }
+  .feedback strong { display: block; font-size: 1rem; margin-bottom: 2px; }
+  .feedback .exp { margin-top: 5px; color: #334155; }
+  .feedback.correct { background: #f0fdf4; border-color: #86efac; color: #166534; }
+  .feedback.wrong { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+  @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .anim { animation: slideIn .2s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; }
+  .btn {
+    padding: 11px 18px; border-radius: 11px;
+    border: 1.5px solid #cbd5e1; background: #fff; color: var(--slate-700);
+    font-family: inherit; font-weight: 700; font-size: .92rem; cursor: pointer;
+    transition: .15s;
+  }
+  .btn:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; }
+  .btn:disabled { opacity: .38; cursor: not-allowed; }
+  .btn.primary {
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    border-color: transparent; color: #fff;
+    box-shadow: 0 8px 18px -8px rgba(37,99,235,.7);
+  }
+  .btn.primary:hover:not(:disabled) { filter: brightness(1.08); background: linear-gradient(135deg, #2563eb, #4f46e5); }
+  .hint { margin: 16px 0 0; text-align: center; font-size: .76rem; color: var(--slate-400); }
+  kbd {
+    display: inline-block;
+    padding: 1px 6px; border-radius: 5px;
+    background: var(--slate-100); border: 1px solid #cbd5e1; border-bottom-width: 2px;
+    font-family: inherit; font-size: .73rem; font-weight: 600; color: #475569;
+  }
+
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; gap: 16px; margin-top: 18px; }
+    .sidebar { position: static; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); }
+    .tip { margin-top: 12px; }
+  }
+  @media (max-width: 560px) {
+    .topbar-inner { padding: 16px 16px 14px; }
+    .layout { padding: 0 12px; margin-bottom: 40px; }
+    .quiz { padding: 20px 16px 18px; }
+    .sidebar { padding: 14px; }
+    .option { padding: 11px 12px; gap: 10px; font-size: .95rem; }
+    .brand h1 { font-size: 1rem; }
+    .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">FH</div>
+      <div>
+        <h1>Fundamentos de Hardware · Test de repaso (Temas 3 y 4)</h1>
+        <p>100 preguntas tipo test · Temas 3 y 4 · corrección inmediata</p>
+      </div>
+    </div>
+    <div class="stats">
+      <span class="chip ok"><span class="dot"></span>Aciertos <b id="statOk">0</b></span>
+      <span class="chip ko"><span class="dot"></span>Fallos <b id="statKo">0</b></span>
+      <span class="chip blank"><span class="dot"></span>Sin contestar <b id="statBlank">100</b></span>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+</header>
+
+<main class="layout">
+  <aside class="sidebar card">
+    <div class="sidebar-head">
+      <h2>Preguntas</h2>
+      <button class="btn-ghost" id="resetBtn" type="button">Reiniciar test</button>
+    </div>
+    <div class="legend">
+      <span><i class="lg-ok"></i>Correcta</span>
+      <span><i class="lg-ko"></i>Fallada</span>
+      <span><i class="lg-blank"></i>Sin contestar</span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="tip" id="tip"></div>
+  </aside>
+
+  <section class="quiz card">
+    <div id="quizInner">
+      <div class="quiz-head">
+        <span class="q-badge" id="qBadge"></span>
+        <span class="state-badge" id="stateBadge">Sin contestar</span>
+      </div>
+      <h2 class="q-text" id="qText"></h2>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback" hidden></div>
+    </div>
+    <div class="nav">
+      <button class="btn" id="prevBtn" type="button">← Anterior</button>
+      <button class="btn primary" id="nextBtn" type="button">Siguiente →</button>
+    </div>
+    <p class="hint">Atajos: <kbd>←</kbd> <kbd>→</kbd> para moverte · <kbd>1</kbd>–<kbd>4</kbd> o <kbd>A</kbd>–<kbd>D</kbd> para responder</p>
+  </section>
+</main>
+
+<script>
+/* ===== PREGUNTAS ===== */
+const QUESTIONS = [
+{q:"¿Qué es la caja de un ordenador?",o:["El conjunto de circuitos integrados que coordinan los buses del sistema.","El recinto o contenedor donde se alojan la mayoría de los componentes hardware.","La estructura metálica que sirve de soporte para montar las placas y tarjetas.","El conjunto de ventiladores que expulsan el aire caliente del interior."],c:1,e:"La caja es el recinto o contenedor donde se alojan la mayoría de los componentes hardware de un ordenador. El chasis es solo la estructura metálica interior que sirve de soporte."},
+{q:"¿Qué factor de forma de caja ofrece mayores posibilidades de ampliación?",o:["Slimline.","Barebone.","Servidor.","Sobremesa."],c:2,e:"Según el tema, la caja de tipo servidor ofrece mayores posibilidades de ampliación. Slimline tiene dimensiones muy limitadas, Barebone es la que menos se puede ampliar y sobremesa (al igual que minitorre y torre) tiene suficientes posibilidades de ampliación."},
+{q:"¿Qué elemento de la caja es su estructura metálica, rígida y resistente, que sirve de soporte para montar las demás partes?",o:["La cubierta.","El chasis.","El panel frontal.","La bahía."],c:1,e:"El chasis es la estructura metálica que sirve de soporte para montar las demás partes: es el esqueleto del ordenador y debe ser rígido y resistente. Las cubiertas o tapas se adhieren a él mediante tornillos o cierres por deslizamiento."},
+{q:"¿Cuál es la misión de la fuente de alimentación de un ordenador?",o:["Transformar la corriente continua de los componentes en corriente alterna para la red eléctrica.","Alimentar de corriente alterna a todos los componentes del interior del ordenador.","Alimentar de corriente continua a los componentes del interior del ordenador y a los de bajo consumo conectados desde el exterior.","Regular la temperatura de los componentes y expulsar el aire caliente."],c:2,e:"La fuente de alimentación alimenta de corriente continua a todos los componentes que se integran en el interior del ordenador y a los de bajo consumo que se conectan desde el exterior. Para ello transforma la corriente alterna de la red en corriente continua adaptada."},
+{q:"Según el tema, ¿qué potencia debe ser capaz de suministrar como mínimo una fuente de alimentación?",o:["100 vatios.","200 vatios.","500 vatios.","350 vatios."],c:3,e:"El tema indica que la fuente debe ser capaz de suministrar una potencia no menor de 350 vatios. Una fuente con potencia insuficiente puede causar problemas de mal funcionamiento e incluso dañar el equipo."},
+{q:"En la fuente de alimentación, ¿qué fase se encarga de eliminar el componente de tensión alterna utilizando capacitores?",o:["La transformación.","El filtro.","La rectificación.","La regulación."],c:1,e:"En el filtro se utilizan capacitores para eliminar el componente de tensión alterna. La transformación reduce el voltaje de la corriente alterna, la rectificación deja pasar la corriente en un solo sentido y la regulación mantiene constante la señal de salida."},
+{q:"¿Para qué componentes se utilizan principalmente los voltajes de +12 y −12 voltios de la fuente de alimentación?",o:["Para los motores de las unidades de almacenamiento y los ventiladores.","Para el procesador y la memoria RAM.","Para los puertos USB y los conectores de audio.","Para el resto de componentes electrónicos de la placa base."],c:0,e:"Según el tema, +12 y −12 voltios se destinan a los motores de las unidades de almacenamiento y ventiladores; +5, −5 y +3,3 voltios son para el resto de componentes."},
+{q:"¿A través de qué conector de la placa base se pueden alimentar los ventiladores de la caja?",o:["CPU_FAN.","EATX.","WOL.","CHA_FAN."],c:3,e:"El tema indica que los ventiladores de la caja pueden conectarse a la placa base mediante el conector CHA_FAN o directamente a la fuente de alimentación. CPU_FAN es el conector que alimenta al ventilador de la CPU."},
+{q:"¿Cuál es la función principal de los ventiladores de la caja?",o:["Expulsar el aire caliente del interior y moverlo al exterior.","Enfriar únicamente el chip de la BIOS.","Alimentar de corriente continua a la placa base.","Reducir el consumo eléctrico de la fuente de alimentación."],c:0,e:"Las cajas actuales suelen incorporar ventiladores en los laterales que mueven el aire caliente del interior y lo expulsan al exterior. Se conectan al conector CHA_FAN de la placa base o directamente a la fuente de alimentación."},
+{q:"¿Qué define el factor de forma de una placa base?",o:["Solo el color y el número de conectores de la placa.","Únicamente las dimensiones de la caja donde se instala.","La forma, las dimensiones físicas exactas, la posición de los anclajes y las áreas donde se sitúan ciertos componentes.","La marca del procesador y la capacidad máxima de memoria RAM."],c:2,e:"El factor de forma estandariza la forma de la placa (cuadrada o rectangular), sus dimensiones físicas exactas (ancho y largo), la posición de los anclajes o tornillos y las áreas donde se sitúan ciertos componentes, en especial las ranuras de expansión y los conectores traseros."},
+{q:"¿Qué formato de placa base utilizaban los primeros ordenadores con procesadores 386 y 486 y fue reemplazado por el ATX?",o:["BTX.","AT.","ITX.","Flex-ATX."],c:1,e:"El formato AT lo utilizaban los primeros ordenadores con procesadores 386 y 486 y fue reemplazado por el formato ATX, cuya forma favorecía una mejor circulación de aire y facilitaba el acceso a los componentes."},
+{q:"¿Cuál de estos formatos de placa base está respaldado por la marca Intel y se diseñó para mejorar la disposición de componentes, la circulación de aire, la acústica y la disipación del calor?",o:["BTX.","Micro-ATX.","Mini-ITX.","Flex-ATX."],c:0,e:"El BTX, respaldado por Intel, distribuye los conectores en paralelo en el sentido de la circulación del aire y coloca el microprocesador cerca de la entrada de aire. Su cable de alimentación es el mismo que el de la fuente ATX y tiene versiones reducidas Micro-BTX y Pico-BTX."},
+{q:"¿Qué formato de placa base, respaldado por VIA, está diseñado para configuraciones en miniatura como los mini-PC?",o:["ATX.","BTX.","EISA.","ITX."],c:3,e:"El formato ITX, respaldado por VIA, es muy compacto y está diseñado para configuraciones en miniatura como los mini-PC. Sus dos tipos principales son Mini-ITX (170 × 170 mm) y Nano-ITX (120 × 120 mm)."},
+{q:"Los zócalos ZIF (Zero Insertion Force) se caracterizan por…",o:["Ser una matriz de pads chapados en oro que no presentan pines.","Tener forma alargada y ser similares a las ranuras de expansión.","Ser un cuadrado de conectores en forma de agujero donde se insertan los pines del chip, con una palanca para introducirlo sin hacer presión.","No permitir el cambio del microprocesador una vez instalado."],c:2,e:"Los zócalos ZIF o Socket son un cuadrado de conectores en forma de agujero donde se insertan los pines del chip, con una palanca para introducir el micro sin hacer presión. La matriz de pads es propia de los zócalos LGA y la forma alargada de los Slot/SEC."},
+{q:"¿Qué tipo de zócalo de CPU se caracteriza por no presentar pines ni esferas y conectar el chip mediante una matriz de superficies conductoras o pads chapados en oro?",o:["LGA.","ZIF.","Slot A.","SEC."],c:0,e:"Los zócalos LGA (Land Grid Array) no presentan pines ni esferas: disponen de una matriz de superficies conductoras o pads chapados en oro que contactan con la placa base a través del zócalo, con una palanca y un marco metálico que inmoviliza el procesador."},
+{q:"¿De qué se encarga el puente norte del chipset?",o:["De comunicar el puente sur con los buses PCI, ISA y los periféricos lentos.","De controlar exclusivamente los controladores IDE y SATA.","De gestionar la energía y los controladores USB y FireWire.","De enlazar el microprocesador con los componentes de alta velocidad (la RAM y los slots AGP y PCI Express)."],c:3,e:"El puente norte (north bridge) enlaza el microprocesador con los componentes de alta velocidad del sistema (la RAM y los slots AGP y PCI Express) y controla la comunicación de estos con el puente sur. Es más grande que el puente sur y suele llevar disipador y ventilador."},
+{q:"¿Qué elemento del chipset ofrece soporte para los buses de expansión PCI e ISA, los controladores IDE y SATA, USB y FireWire, sonido, red y teclado, entre otros?",o:["El puente norte.","El zócalo LGA.","El puente sur.","La memoria CMOS."],c:2,e:"El puente sur (south bridge) comunica el puente norte con los buses PCI, ISA y el resto de dispositivos de menor velocidad. Ofrece soporte a los buses PCI e ISA, controladores IDE y SATA, puertos USB y FireWire, sonido, red, teclado, controladores PIC y DMA y administración de energía."},
+{q:"¿Qué tipo de módulo de memoria se utiliza en ordenadores portátiles y existe en variantes de 72, 100, 144, 200 y 204 pines?",o:["DIMM.","SIMM.","SO-DIMM.","Micro-DIMM."],c:2,e:"Los SO-DIMM son módulos de memoria para ordenadores portátiles y existen de 72, 100, 144, 200 y 204 pines. Los DIMM de sobremesa son de 168, 184, 240 y 288 pines, y los Micro-DIMM de 144, 172 y 214 pines."},
+{q:"¿Cuántos pines tienen los módulos DIMM empleados por memorias DDR4 y DDR5?",o:["168 pines.","240 pines.","184 pines.","288 pines."],c:3,e:"Según el tema, los DIMM de 288 pines se usan para DDR4 y DDR5. Los de 168 pines son para SDRAM, los de 184 para DDR y los de 240 para DDR2 y DDR3."},
+{q:"¿Qué ranura de expansión, de color marrón, se utilizaba exclusivamente para conectar tarjetas gráficas?",o:["PCI Express.","AGP.","PCI.","EISA."],c:1,e:"AGP era de color marrón y se utilizaba exclusivamente para conectar tarjetas gráficas; tenía 64 bits de ancho de banda (128 en AGP 2x y 256 en AGP x4) y velocidades de 66-100 MHz."},
+{q:"¿Cuál de las siguientes ranuras de expansión transfiere datos en serie, permite conexión en caliente y varía según el número de «lanes» (x1, x4, x8, x16)?",o:["PCI.","ISA.","PCI-express.","VesaLocal-Bus."],c:2,e:"PCI-express transfiere datos en serie (frente al paralelo de PCI) a altas velocidades, permite conexión en caliente y tiene varios tipos según el número de «lanes»: x1, x4, x8 y x16, con 250 Mbits/s por cada lane."},
+{q:"Las ranuras ISA (Industry Standard Architecture)…",o:["Eran normalmente de color blanco y funcionaban a 33 o 66 MHz.","Eran de color negro, de 32 bits y se usaban en los procesadores 486.","Se utilizaban en portátiles para tarjetas PCMCIA 5.0 o posteriores.","Eran de color negro, de 8 o 16 bits de datos y alcanzaban velocidades de 6, 8 o 10 MHz."],c:3,e:"ISA era de color negro, de 8 o 16 bits de datos, con velocidades de 6, 8 o 10 MHz. Las blancas de 32/64 bits a 33/66 MHz son PCI; las de 486 y 32 bits son VesaLocal-Bus; las de portátiles para PCMCIA son Cardbus."},
+{q:"¿Qué velocidad de transferencia tiene el bus USB 3.0 (SuperSpeed)?",o:["12 Mbps.","480 Mbps.","5 Gbps.","10 Gbps."],c:2,e:"USB 1.0/Low-Speed: 1,5 Mbps; USB 1.1/Full-Speed: 12 Mbps; USB 2.0/Hi-Speed: 480 Mbps; USB 3.0/SuperSpeed: 5 Gbps; USB 3.1/SuperSpeed: 10 Gbps."},
+{q:"¿Qué bus está formado por dispositivos extraíbles del tamaño de una tarjeta de crédito, utilizados principalmente en ordenadores portátiles?",o:["PCMCIA.","SCSI.","AGP.","ExpressCard."],c:0,e:"El bus PCMCIA son buses para dispositivos extraíbles del tamaño de una tarjeta de crédito, utilizados principalmente en ordenadores portátiles. ExpressCard es la ranura posterior que reemplazó a las tarjetas PCMCIA."},
+{q:"¿Qué son los jumpers de una placa base?",o:["Pequeños conectores que, encajados o no sobre los pines, permiten configurar características de algunos componentes de la placa (voltaje, velocidad del microprocesador, etc.).","Los tornillos que fijan la placa base al chasis.","Los conectores de alimentación de 24 pines.","Los ventiladores que refrigeran el chipset."],c:0,e:"Los pines son pequeños conectores metálicos rígidos y los jumpers son los pequeños conectores que se colocan sobre ellos para que la corriente «salte» de un pin a otro o no haga contacto, seleccionando configuraciones como el voltaje o la velocidad del microprocesador."},
+{q:"¿Qué función cumple la pila o batería de la placa base?",o:["Alimentar los ventiladores cuando el ordenador está apagado.","Guardar los datos del usuario cuando se apaga el ordenador.","Mantener la alimentación eléctrica de la CMOS, memoria donde la BIOS guarda configuraciones como la fecha, la hora y los parámetros del disco duro.","Alimentar el bus USB para permitir la conexión en caliente."],c:2,e:"La pila o batería de la placa base mantiene la alimentación eléctrica de la CMOS, una memoria que la BIOS utiliza para guardar configuraciones como la fecha y la hora, los parámetros del disco duro, etc."},
+{q:"¿En qué tipo de memoria se guarda la BIOS actualmente en la placa base?",o:["En una memoria ROM de solo lectura que no se puede modificar.","En la memoria RAM del sistema.","En un chip llamado ROM-BIOS con memoria de tipo EEPROM, borrable y programable eléctricamente.","En la memoria caché L1 del procesador."],c:2,e:"La BIOS se guarda en un chip acoplado o soldado a la placa base llamado ROM-BIOS. Originariamente era una memoria ROM de solo lectura, pero actualmente es del tipo EEPROM (Electrical Erasable and Programmable Read-Only Memory), borrable y programable eléctricamente."},
+{q:"¿Qué puerto tiene como nombre técnico el estándar IEEE 1394, es serie, admite conexión plug and play y en caliente y se pensó para periféricos de alta velocidad?",o:["El puerto USB.","El puerto FireWire.","El puerto eSATA.","El puerto Thunderbolt."],c:1,e:"FireWire es el estándar IEEE 1394, un puerto serie que permite conexión plug and play y conexión en caliente, pensado para periféricos de alta velocidad; en su última versión puede alcanzar 800 Mbps."},
+{q:"¿Qué puerto permite conectar discos duros externos SATA?",o:["VGA.","eSATA.","S/PDIF.","PS/2."],c:1,e:"El puerto eSATA permite conectar discos duros externos SATA. S/PDIF es el conector de entrada/salida digital de audio y VGA se usa para conectar el monitor con señal analógica."},
+{q:"¿Qué conector de vídeo utiliza señal analógica y se denomina Sub D15?",o:["HDMI.","VGA.","DVI.","Thunderbolt."],c:1,e:"VGA usa señal analógica y su conector se denomina Sub D15. DVI y HDMI usan señal digital y cada uno tiene su conector propio. Todos sirven para conectar el monitor al ordenador."},
+{q:"¿Qué puerto fue creado conjuntamente por Intel y Apple en 2009, ofrece hasta 10 Gb/s, transferencia bidireccional y sustitución en caliente, y estaba pensado para sustituir a FireWire y HDMI?",o:["USB 3.0.","Thunderbolt.","eSATA.","S/PDIF."],c:1,e:"Thunderbolt fue creado conjuntamente por Intel y Apple en 2009 y ofrece grandes prestaciones: hasta 10 Gb/s, conexión de múltiples dispositivos, transferencia bidireccional y sustitución en caliente. Estaba pensado para sustituir todos los puertos anteriores, especialmente FireWire y HDMI."},
+{q:"¿Cuántos pines tienen los conectores IDE internos que se usaban para los dispositivos de almacenamiento (discos, CD, DVD…) y cuántos para las disqueteras?",o:["40 pines para los dispositivos y 34 pines para las disqueteras.","34 pines para los dispositivos y 40 pines para las disqueteras.","20 pines para los dispositivos y 9 pines para las disqueteras.","24 pines para los dispositivos y 15 pines para las disqueteras."],c:0,e:"Según el tema, el conector IDE más pequeño (34 pines) era para las disqueteras y el más grande (40 pines, solía haber dos) para el resto de dispositivos de almacenamiento. Cada conector admitía dos dispositivos: uno maestro y otro esclavo."},
+{q:"¿Cuántos pines tienen los conectores de alimentación EATX y ATX de la placa base, respectivamente, y cuántos los EPS que alimentan al procesador?",o:["20 y 24 pines; EPS de 6 pines.","24 y 20 pines; EPS de 8 pines (más habitual) o 4 pines.","24 y 20 pines; EPS de 15 pines.","34 y 40 pines; EPS de 9 pines."],c:1,e:"Actualmente el más usado es el conector EATX de 24 pines, que se está imponiendo al habitual ATX de 20 pines. Los conectores EPS pueden tener 8 pines (más habituales) o 4, y suministran la energía directamente al procesador."},
+{q:"¿Qué bus comunica la caché de nivel 1 y el procesador con la caché de nivel 2, y tiene un ancho de 256 bits (32 bytes)?",o:["El bus frontal o FSB.","El bus posterior o BSB (Back Side Bus).","El bus HyperTransport.","El bus PCI Express."],c:1,e:"El bus posterior o BSB (Back Side Bus) comunica la caché de nivel 1 y el procesador con la caché de nivel 2, y tiene un ancho de 256 bits (32 bytes). El FSB es el bus frontal que conecta el procesador con la placa base."},
+{q:"El bus frontal o FSB…",o:["Es de tipo paralelo, con 64 líneas de datos, 32 de direcciones y múltiples líneas de control.","Es un bus serie que solo se usa en procesadores AMD.","Comunica únicamente la caché L1 con la caché L2.","Tiene un ancho de 256 bits y se mide en MIPS."],c:0,e:"El FSB (Front Side Bus) permite la transmisión de datos entre el procesador y la placa base; es de tipo paralelo, con 64 líneas de datos, 32 de direcciones y múltiples líneas de control. El bus serie que maneja paquetes es el HyperTransport (AMD y Core i3/i5/i7)."},
+{q:"¿Qué materiales se emplean principalmente como semiconductores en la fabricación de los chips?",o:["Aluminio y cobre.","Oro y plata.","Plástico y acero.","Silicio o arseniuro de galio."],c:3,e:"El tema indica que los chips se fabrican con semiconductores, materiales que solo conducen la electricidad en determinadas condiciones; el material más empleado es el silicio o el arseniuro de galio."},
+{q:"Según el tema, ¿cuál es la cantidad que mejor expresa la velocidad real del procesador?",o:["La frecuencia de reloj en GHz.","La velocidad del FSB en MHz.","El tamaño de la memoria caché.","La velocidad de ejecución de instrucciones, medida en MIPS."],c:3,e:"La velocidad de ejecución de instrucciones se mide en MIPS (millones de instrucciones ejecutadas por segundo) y es la cantidad que mejor expresa la velocidad real del procesador."},
+{q:"¿Cómo es la memoria caché L1 respecto a la L2 y a la L3?",o:["La L1 está integrada en el microprocesador, es más rápida y tiene menos capacidad que la L2; la L2 es a su vez más rápida y con menos capacidad que la L3.","La L1 es la más lenta y la de mayor capacidad de las tres.","La L1 está fuera del procesador y es más grande que la L3.","La L1, la L2 y la L3 tienen siempre la misma velocidad y capacidad."],c:0,e:"Pueden existir hasta tres niveles de memoria caché: la L1 está integrada en el microprocesador, es más rápida y tiene menos capacidad que la L2; la L2 es a su vez más rápida y con menos capacidad que la L3. La caché es más rápida que la RAM y guarda copia de los datos usados con más frecuencia."},
+{q:"¿Qué es la FPU de un microprocesador?",o:["La unidad de control de los ventiladores del procesador.","La unidad de punto flotante o «coprocesador matemático», especializada en operaciones aritméticas complejas.","La memoria caché de primer nivel.","El bus que conecta el procesador con la placa base."],c:1,e:"La FPU (unidad de punto flotante) es el «coprocesador matemático» interno, un procesador altamente especializado en la realización de operaciones aritméticas complejas."},
+{q:"¿Qué tecnología hace que el microprocesador trabaje como dos CPUs virtuales, ejecutando varios hilos de ejecución o subprocesos en paralelo?",o:["HyperThreading (multithreading o multihilo).","Overclocking.","Dual channel.","SLI."],c:0,e:"Con la tecnología HyperThreading (multithreading o multihilo) el microprocesador trabaja como dos CPUs virtuales, ejecutando varios hilos de ejecución o subprocesos en paralelo."},
+{q:"¿Qué supone hacer overclocking a un microprocesador?",o:["Reducir su frecuencia de funcionamiento para ahorrar energía.","Aumentar la capacidad de la memoria caché L2.","Hacerlo funcionar a una frecuencia mayor que aquella para la que está diseñado, con un aumento considerable de la temperatura.","Instalar un segundo procesador físico en el mismo zócalo."],c:2,e:"El overclocking consiste en hacer que el microprocesador funcione a una frecuencia mayor que aquella para la que está diseñado (por ejemplo, pasar de 1,8 GHz a 2 GHz). Supone un aumento considerable de la temperatura que podría quemarlo, por lo que habría que adecuar el sistema de refrigeración."},
+{q:"En relación con los procesadores multinúcleo, ¿qué afirmación es correcta según el tema?",o:["Son placas base que incorporan varios microprocesadores independientes.","No pueden ejecutar varios procesos a la vez.","Solo existen procesadores multinúcleo de 32 bits.","Cada procesador interno tiene su propia memoria caché de segundo nivel (L2) de 1 o 2 MB y comparten la memoria principal del sistema."],c:3,e:"Un procesador multinúcleo es un microprocesador en el que hay varios procesadores (físicos) independientes en el mismo encapsulado; cada procesador interno posee una memoria caché de segundo nivel (L2) de 1 o 2 MB y comparten la memoria principal del sistema. No hay que confundirlos con los sistemas multiprocesador o con varios procesadores trabajando en paralelo."},
+{q:"¿Qué modo de funcionamiento de la RAM hace que todos los módulos intercambien información con el bus a través de un solo canal, de uno en uno, sin poder acceder a varios módulos simultáneamente?",o:["Dual channel.","Quad channel.","Single memory channel.","Triple channel."],c:2,e:"El single memory channel es el modo de funcionamiento tradicional en el que todos los módulos de memoria intercambian información con el bus a través de un solo canal, es decir, de uno en uno, sin poder acceder a varios módulos simultáneamente."},
+{q:"Para que funcione el modo de doble, triple o cuádruple canal, los módulos de memoria de un mismo canal deben…",o:["Ser de distinto fabricante y distinta capacidad para repartir la carga.","Ser prácticamente iguales en fabricante, capacidad, frecuencia y latencia.","Estar instalados en ranuras de un mismo color, aunque el chipset no sea compatible.","Ser siempre módulos ECC registrados."],c:1,e:"El tema exige que los módulos de un mismo canal sean prácticamente iguales (fabricante, capacidad, frecuencia, latencia, etc.); además, el chipset, el bus y otros elementos deben ser compatibles con dual channel o quad channel. Los bancos de slots se diferencian normalmente por colores."},
+{q:"¿Qué nombre recibe el módulo de memoria DDR3-1600 según su ancho de banda teórico?",o:["PC3-8500.","PC3-10600.","PC3-12800.","PC3-16000."],c:2,e:"DDR3-1600 transfiere 1600 MHz × 8 bytes = 12800 MB/s, por lo que se denomina PC3-12800. Otro ejemplo del tema: DDR2-400 → 400 MHz × 8 bytes = 3200 MB/s → PC2-3200."},
+{q:"¿Qué indica la velocidad de una memoria RAM cuando se mide en megahercios (MHz)?",o:["El número de operaciones de lectura y/o escritura por segundo.","La capacidad total de almacenamiento del módulo.","El voltaje que necesita para funcionar.","El número de chips que lleva el módulo en cada cara."],c:0,e:"La velocidad se mide en megahercios (MHz) e indica el número de operaciones de lectura y/o escritura por segundo; por ejemplo, 800 MHz realiza 800 millones de operaciones de L/E."},
+{q:"¿Qué significa que un módulo de memoria sea ECC?",o:["Que tiene chips en ambas caras (double side).","Que incorpora registros internos en las líneas de dirección y control.","Que es una memoria de doble canal.","Que dispone de código corrector de errores (Error Correcting Code)."],c:3,e:"ECC significa Error Correcting Code (código corrector de errores). Se emplea sobre todo en servidores, es bastante más cara y algo más lenta que la NON-ECC, y se identifica con una E adicional en su designación (por ejemplo, PC3-8500E)."},
+{q:"La memoria unbuffered o unregistered…",o:["Se comunica directamente con el Northbridge de la placa base, por lo que es más rápida, aunque menos segura que la registered.","Tiene registros internos que actúan como almacenes intermedios entre la CPU y la memoria.","Es más fiable pero retarda el sistema, y se usa sobre todo en servidores.","Se identifica con una R adicional en su designación."],c:0,e:"La memoria unbuffered (también conocida como unregistered) se comunica directamente con el Northbridge de la placa base, lo que la hace más rápida, aunque menos segura que la registered; se identifica con una U adicional. La buffered o registered lleva registros internos, es más fiable pero más lenta y se identifica con una R."},
+{q:"¿Qué afirmación es correcta sobre los módulos de memoria buffered (registered)?",o:["Se pueden mezclar sin problema con módulos unbuffered en la misma placa.","No todas las placas base los soportan, y no se pueden mezclar con módulos de otro tipo.","Son siempre más rápidos que los unbuffered.","No disponen de registros internos."],c:1,e:"Los módulos buffered o registered tienen registros internos incorporados para las líneas de dirección y de control, que actúan como almacenes intermedios entre la CPU y la memoria. Aumentan la fiabilidad pero retardan el sistema, se usan sobre todo en servidores, no todas las placas los soportan y no se pueden mezclar con módulos de otro tipo."},
+{q:"¿Qué es la latencia CAS (CL) de un módulo de memoria RAM?",o:["El tiempo que tarda el módulo en encenderse desde que se pulsa el botón de encendido.","La diferencia de voltaje entre la memoria y el Northbridge.","El tiempo de acceso (en ciclos de reloj) desde que el controlador envía una petición para leer una posición hasta que los datos llegan a los pines de salida del módulo.","El número de operaciones de lectura y escritura por segundo."],c:2,e:"La latencia CAS (Column Address Strobe o Column Address Select) es el tiempo de acceso, en número de ciclos de reloj, desde que el controlador de memoria envía una petición para leer una posición hasta que los datos son enviados a los pines de salida del módulo. Se mide en nanosegundos (1 ns = 10^-9 s) y una diferencia puede crear incompatibilidad entre módulos."},
+{q:"Respecto al voltaje de la memoria RAM, el tema indica que un voltaje más alto…",o:["Supone mayor consumo y temperatura, aunque a veces mejora el rendimiento.","Reduce siempre el consumo y la temperatura.","No influye en el funcionamiento del módulo.","Solo es posible en memorias ECC."],c:0,e:"El voltaje viene determinado por el tipo de memoria y tecnología. Un voltaje más alto supone mayor consumo y temperatura, aunque a veces mejora el rendimiento; algunos fabricantes ofrecen módulos de alto rendimiento con mayor voltaje y mejor refrigeración."},
+{q:"¿Por qué es importante la posición de los chips de memoria (single side o double side)?",o:["Porque determina el color de la placa base.","Porque es uno de los motivos de incompatibilidades entre módulos.","Porque los módulos de doble cara no pueden funcionar en dual channel.","Porque los single side siempre tienen menor capacidad."],c:1,e:"Existen módulos con los chips en una sola cara (single side) y otros con chips en ambas caras (double side). El tema señala que esto, que a simple vista puede parecer sin importancia, es uno de los motivos de incompatibilidades."},
+{q:"¿Cuál es la función de la GPU de una tarjeta gráfica?",o:["Procesar los datos que provienen de la CPU y transformarlos en información representable en un monitor o videoproyector, disminuyendo la carga del procesador central.","Almacenar de forma permanente los controladores de la tarjeta.","Conectar la tarjeta a la red local.","Generar la corriente eléctrica que necesita el monitor."],c:0,e:"La GPU (Graphics Processing Unit) es un procesador dedicado al procesamiento gráfico cuya tarea es disminuir la carga de trabajo del procesador central. La tarjeta gráfica procesa los datos que provienen de la CPU y los transforma en información comprensible y representable en un dispositivo de salida como un monitor o videoproyector."},
+{q:"En el procesamiento en paralelo con SLI o CrossFire, ¿qué requisito se indica en el tema?",o:["Que las tarjetas gráficas sean de distinto fabricante y distinta GPU.","Que la placa base tenga dos o más ranuras PCIe x16, esté diseñada para ello y las GPU de las tarjetas sean iguales.","Que cada tarjeta gráfica se conecte por separado a un monitor distinto.","Que se use un único procesador y no se pueda emplear una tarjeta gráfica integrada."],c:1,e:"Para unir dos o más tarjetas gráficas PCIe x16 mediante SLI o CrossFire, la placa debe contar con dos o más ranuras PCIe x16 y estar diseñada para trabajar así, las GPU deben ser iguales y se emplea un conector puente entre ellas; solamente una de las tarjetas se conectará con el monitor."},
+{q:"¿Cómo se llama también a las tarjetas de red o adaptadores de red?",o:["GPU.","RAID.","FPU.","NIC (Network Interface Card)."],c:3,e:"Las tarjetas de red también se denominan adaptadores de red o NIC (Network Interface Card, tarjeta de interfaz de red) y se utilizan para conectar ordenadores entre sí, compartir recursos y formar una red."},
+{q:"La dirección MAC de una tarjeta de red…",o:["Es un código de 48 bits (6 bytes) que identifica de forma única a la tarjeta a nivel mundial; los primeros 24 bits indican el fabricante.","Es un código de 32 bits que asigna el sistema operativo al conectarla.","Está formada por 24 bits en total, asignados por el fabricante.","Cambia cada vez que la tarjeta se conecta a una red distinta."],c:0,e:"La dirección MAC (Media Access Control address), también conocida como dirección física, es un código de 48 bits (6 bytes) que identifica de forma única a la tarjeta a nivel mundial. Se establece durante su fabricación; los primeros 24 bits indican el fabricante y los últimos 24 bits se configuran según establece el IEEE."},
+{q:"¿Qué es Wake on LAN (WOL)?",o:["Un estándar para encender el ordenador desde el teclado.","Un estándar de redes Ethernet que permite encender remotamente ordenadores apagados mediante el envío de un «magic packet».","Una tecnología inalámbrica para transmitir datos por ondas de radio.","Un sistema para conectar tarjetas de red a través del cableado eléctrico."],c:1,e:"Wake on LAN (WOL, a veces WoL) es un estándar de redes de computadoras Ethernet que permite encender remotamente ordenadores apagados mediante el envío de un «magic packet» que recibe la tarjeta de red. Está implementado en la placa base o en el controlador Ethernet y hay que habilitarlo en la BIOS."},
+{q:"¿Qué tecnología permite crear redes a través del cableado eléctrico de un mismo circuito eléctrico, con velocidades de hasta 600 Mb/s?",o:["Wi-Fi.","HomePlug.","Bluetooth.","FireWire."],c:1,e:"El estándar HomePlug permite conectar las tarjetas de red a unos dispositivos que se enchufan directamente a un tomacorriente y utilizan la línea eléctrica como medio de transmisión de datos, consiguiéndose velocidades de hasta 600 Mb/s."},
+{q:"Respecto a las tarjetas de red Wi-Fi, el tema señala que…",o:["Utilizan ondas de radio en lugar de cables; la instalación es más rápida y económica, pero son menos seguras y de menor velocidad.","Utilizan el cableado eléctrico de la casa como medio de transmisión.","Solo pueden conectarse mediante puerto USB.","Alcanzan siempre más velocidad que las redes Ethernet con cable."],c:0,e:"Wi-Fi es un sistema de envío de datos para redes informáticas que utiliza ondas de radio en lugar de cables, mediante tarjetas de red con antena a través de puntos de acceso. Tiene la ventaja de una instalación mucho más rápida y económica, pero es menos seguro y tiene una velocidad de transmisión menor."},
+{q:"¿Qué tres operaciones básicas realiza una tarjeta de sonido?",o:["Entrada, salida y almacenamiento.","Modulación, demodulación y amplificación.","Captura, sintonización y edición.","Grabación, reproducción y síntesis."],c:3,e:"Las operaciones más usuales de una tarjeta de sonido son la grabación (el sonido recogido, por ejemplo, por un micrófono se procesa y almacena), la reproducción (la señal digitalizada se procesa y se envía a altavoces o auriculares) y la síntesis (se reproducen sonidos a partir de datos o representaciones simbólicas como los códigos MIDI)."},
+{q:"¿Qué significa la polifonía de una tarjeta de sonido y qué mínimo se considera necesario para una reproducción de cierta calidad?",o:["El número de altavoces conectados; mínimo 2.","El número de canales simultáneos; mínimo 8 voces.","La capacidad de manejar simultáneamente un mínimo de 32 voces o canales, que permiten reproducir 16 instrumentos distintos en estéreo.","La velocidad de grabación; mínimo 16 bits."],c:2,e:"La polifonía es la capacidad de manejar simultáneamente voces o canales. Para una reproducción de cierta calidad, la tarjeta de sonido ha de poder manejar simultáneamente un mínimo de 32 voces o canales, que permiten reproducir 16 instrumentos distintos en estéreo."},
+{q:"¿Qué tarjeta de expansión permite sintonizar canales de televisión en la pantalla del ordenador a través de una antena externa o portátil?",o:["Tarjeta capturadora de vídeo.","Tarjeta controladora de disco.","Tarjeta adaptadora.","Tarjeta sintonizadora de televisión."],c:3,e:"La tarjeta sintonizadora de televisión permite ver canales de televisión en la pantalla del ordenador mediante la señal de una antena externa o portátil. Las hay en formato PCI y USB, y muchas permiten teletexto, EPG, mando a distancia o Radio FM. La capturadora de vídeo sirve para digitalizar vídeo analógico."},
+{q:"Respecto a las cabezas de lecto-escritura de un disco duro, ¿cuántas tiene y dónde se sitúan?",o:["Una por cada plato.","Una por cada cilindro.","Una por cada sector.","Dos por cada plato, es decir, una por cada superficie de datos."],c:3,e:"Los platos tienen dos caras o superficies magnéticas (superior e inferior). Hay una cabeza de lecto-escritura por cada superficie de datos, es decir, dos por cada plato. Además, el disco tiene dos motores: uno encargado de hacer girar el disco y otro para el movimiento de los brazos y cabezas."},
+{q:"¿Qué es un cilindro en un disco duro?",o:["Cada uno de los tramos o arcos iguales en que se divide una pista.","La unidad mínima de información que puede leerse o escribirse.","El conjunto de todas las pistas accesibles en una misma posición de los cabezales, es decir, la misma pista de todos los discos de la pila.","El conjunto de todos los sectores de una cara del disco."],c:2,e:"Cada cara del disco se divide en anillos concéntricos llamados pistas. Un cilindro está formado por todas las pistas accesibles en una posición de los cabezales, es decir, es la misma pista de todos los discos de la pila. Los sectores son los tramos o arcos iguales de una pista (normalmente 512 B) y la unidad mínima de lectura/escritura."},
+{q:"Sabiendo que un sector almacena 512 B, ¿cómo se calcula la capacidad de un disco duro?",o:["Cilindros + cabezas + sectores/pista × 512.","Cilindros × cabezas × sectores/pista × 512.","Cilindros × cabezas × 512, sin contar los sectores.","Cilindros × sectores/pista ÷ 512."],c:1,e:"La geometría del disco (cabezas, cilindros, pistas y sectores) permite calcular su capacidad multiplicando cilindros × cabezas × sectores por pista × 512 bytes. El ejemplo del tema: 6253 × 16 × 63 × 512 = 3 227 148 288 B, aproximadamente 3 GB."},
+{q:"¿Qué se almacena en el sector de arranque (master boot record) de un disco duro?",o:["La tabla de particiones y un pequeño programa llamado master boot, que lee la tabla y cede el control al sector de arranque de la partición activa.","Únicamente la fecha y la hora del sistema.","Todos los datos del sistema operativo.","La geometría física completa del disco."],c:0,e:"El sector de arranque (master boot record) es el primer sector de todo el disco (cabeza 0, cilindro 0 y sector 1). Contiene la tabla de particiones (inicio y fin de cada partición) y un pequeño programa llamado master boot, encargado de leer la tabla de particiones y ceder el control al sector de arranque de la partición activa."},
+{q:"El tiempo de acceso de un disco duro es la suma de…",o:["La velocidad de rotación y la capacidad de almacenamiento.","El tiempo de búsqueda y la latencia, es decir, el tiempo de posicionamiento más el retraso rotacional.","La latencia y la caché del disco.","El tiempo de búsqueda y la velocidad de transferencia SATA."],c:1,e:"El tiempo de acceso es el tiempo que pasa desde que se solicita un dato hasta que las cabezas de lectura/escritura se colocan sobre el sector. Es la suma del tiempo de posicionamiento (o de búsqueda, el brazo accede al cilindro correspondiente) y el retraso rotacional (o latencia, tiempo de espera hasta que el sector pasa bajo la cabeza). Suele ser de unos 5-10 milisegundos."},
+{q:"¿Cómo se calcula la latencia de un disco duro y qué relación tiene con la velocidad de rotación?",o:["Se calcula multiplicando 60 por la velocidad de rotación; a mayor velocidad, mayor latencia.","Se calcula dividiendo la capacidad entre la velocidad de rotación.","Se calcula dividiendo 60 (segundos por minuto) entre la velocidad de rotación; cuanto mayor es la velocidad de rotación, menor es la latencia.","Es siempre un valor fijo de 5 ms, independiente de la velocidad de rotación."],c:2,e:"La latencia o retraso rotacional es el tiempo que hay que esperar hasta que el sector deseado pasa por debajo de la cabeza lecto-escritora. Se calcula dividiendo 60 (segundos por minuto) entre la velocidad de rotación, de modo que cuanto mayor es la velocidad de rotación del disco, menor es la latencia."},
+{q:"¿Qué velocidades de rotación se indican como típicas en discos duros de portátiles y de sobremesa, respectivamente?",o:["7200 rpm en portátiles y 5400 rpm en sobremesa.","10000 rpm en portátiles y 15000 rpm en sobremesa.","15000 rpm en portátiles y 7200 rpm en sobremesa.","5400 rpm en portátiles y 7200 rpm en sobremesa."],c:3,e:"Los valores típicos de velocidad de rotación son 5400 rpm (normalmente en discos duros de portátiles) y 7200 rpm (en discos duros para ordenadores de sobremesa). En discos con interfaz SCSI las velocidades pueden ser mayores (10000 e incluso 15000 rpm)."},
+{q:"Sobre los discos duros IDE/ATA/PATA, ¿qué afirmación es correcta?",o:["Cada conector IDE admite como máximo dos dispositivos en el mismo cable, uno maestro y otro esclavo, configurados mediante jumpers.","Cada conector IDE admite hasta 15 dispositivos, todos ellos maestros.","No se pueden tener dos dispositivos en el mismo cable IDE.","La identificación maestro/esclavo se realiza desde la BIOS, sin jumpers."],c:0,e:"Cada conector IDE admite como máximo dos dispositivos conectados a un mismo cable: uno maestro y otro esclavo, identificados mediante jumpers. No puede haber dos maestros ni dos esclavos en el mismo cable. Las placas solían incluir dos conectores IDE (primario y secundario) y el cable plano tiene 40 pines."},
+{q:"En comparación con IDE, los discos SATA…",o:["Alcanzan 133 MB/s frente a los 600 MB/s de IDE.","Usan un cable plano de 40 pines con tres conectores.","Necesitan configurar maestro/esclavo mediante jumpers.","Alcanzan 600 MB/s frente a los 133 MB/s de IDE, usan un cable de datos de 7 hilos y no necesitan diferenciar maestro y esclavo."],c:3,e:"La velocidad de transferencia de SATA es de 600 MB/s frente a los 133 MB/s de IDE. El conector de datos SATA mide 10 mm de ancho y está compuesto de 7 hilos; el conector eléctrico es más plano y tiene 15 conectores; el cable de datos puede tener hasta 1 m, cada disco necesita su propio cable y no es necesario diferenciar maestro/esclavo; el orden de arranque se configura desde la BIOS."},
+{q:"¿Qué afirmación sobre los discos duros SSD es correcta según el tema?",o:["Están basados en tecnologías móviles de platos y cabezales.","Son más rápidos y silenciosos, no desprenden calor, resisten mejor los golpes y consumen menos, pero sufren desgaste por sus elementos móviles.","Están basados en memorias no volátiles (como las flash) o volátiles (como la SDRAM) y, al no tener elementos móviles, son más rápidos y silenciosos, no desprenden calor, resisten mejor los golpes, consumen menos y no sufren desgaste.","Solo pueden usar interfaz IDE y tienen forma de tarjeta de expansión."],c:2,e:"Los SSD (Solid-State Drive) están basados en memorias no volátiles (como las flash) o volátiles (como la SDRAM), no en tecnologías móviles. Al no tener elementos móviles son más rápidos y silenciosos, no desprenden calor, resisten mejor los golpes, su consumo es inferior y no sufren desgaste. Existen SSD SATA (2,5», hasta 600 MB/s), PCIe (pueden superar los 12000 MB/s) y NVMe/M.2 (hasta 7000 MB/s)."},
+{q:"¿Qué afirmación es cierta sobre los discos duros SCSI?",o:["Eran más baratos que los IDE y siempre estaban integrados en la placa base.","Soportaban menos dispositivos y menos tipos de dispositivos que la interfaz IDE.","Eran más caros, pero con mejores prestaciones que IDE y SATA, y solían necesitar una tarjeta adaptadora en una ranura de la placa base.","Hoy en día se usan en todos los ordenadores personales con conectores RJ-45."],c:2,e:"Los discos duros SCSI (Small Computer System Interface) se utilizaban en ambientes profesionales con altas necesidades de rendimiento y fiabilidad; eran más caros pero con mejores prestaciones que los discos IDE y SATA, soportaban más dispositivos y tipos que la interfaz IDE y esta no solía estar integrada en la placa base, por lo que solía ser necesaria una tarjeta adaptadora."},
+{q:"¿Cuál es la velocidad base (1x) de un CD-ROM y cuántos KB/s transfiere un CD-ROM 52x?",o:["150 KB/s y 7800 KB/s, respectivamente.","1385 KB/s y 52 × 1385 KB/s.","150 MB/s y 7800 MB/s.","700 KB/s y 5200 KB/s."],c:0,e:"Los primeros CD-ROM operaban a 150 KB/s. El signo «x» indica que el CD-ROM multiplica esa velocidad de transferencia: un CD-ROM 52x transfiere 52 × 150 = 7800 KB/s."},
+{q:"¿Qué capacidad tiene un DVD-10 y cómo está formado?",o:["Una capa y una cara: 4,7 GB.","Dos capas y una cara: 8,5 GB.","Dos capas y dos caras: 17 GB.","Una capa y dos caras: 9,4 GB."],c:3,e:"Según la tabla del tema: DVD-5 (1 capa, 1 cara) = 4,7 GB; DVD-9 (2 capas, 1 cara) = 8,5 GB; DVD-10 (1 capa, 2 caras) = 9,4 GB; DVD-18 (2 capas, 2 caras) = 17 GB."},
+{q:"¿Qué tecnología de láser utiliza el Blu-ray y qué longitud de onda tiene?",o:["Láser rojo de 750 nm.","Láser infrarrojo de 650 nm.","Láser rojo de 650 nm, igual que el DVD.","Láser azul-violeta de 405 nm, más fino que el láser rojo de CD y DVD."],c:3,e:"El Blu-ray utiliza un láser azul-violeta de 405 nm, mucho más fino que el láser rojo de los CD (750 nm) o DVD (650 nm), de ahí su nombre. Almacena 25 GB en una capa y 50 GB en doble capa, y todos los reproductores e incluso grabadores de Blu-ray son compatibles con CD y DVD."},
+{q:"¿Qué tipo de periférico es el escáner y qué función cumple?",o:["Es un periférico de salida que imprime imágenes en papel.","Es un periférico de entrada que convierte imágenes o impresos a formato digital utilizando la luz y sus propiedades de reflexión; el texto puede digitalizarse mediante OCR.","Es un periférico de entrada que recoge ondas sonoras y las transforma en información digital.","Es un periférico de comunicación que interconecta subredes."],c:1,e:"El escáner es un periférico de entrada que convierte imágenes o cualquier otro impreso a formato digital haciendo uso de la luz y de sus propiedades de reflexión. Obtenida la imagen digital se puede corregir, recortar o digitalizar texto mediante técnicas de OCR. El micrófono es el que recoge ondas sonoras."},
+{q:"¿Cuál de las siguientes es una impresora de impacto?",o:["La impresora láser.","La impresora de inyección de tinta.","La impresora térmica.","La impresora matricial (junto con las de bola, cilindro y margarita)."],c:3,e:"Las impresoras de impacto imprimen impactando un objeto sólido con el relieve del carácter sobre el papel y poniendo en medio una cinta entintada. Dentro de esta categoría están las impresoras de bola, de cilindro, de margarita y las matriciales. La inyección de tinta, la láser y la térmica utilizan otras técnicas."},
+{q:"¿Cómo forma una impresora láser los caracteres o imágenes según el tema?",o:["Un rayo láser incide sobre distintas zonas del papel dejándolas cargadas eléctricamente, y el tóner es atraído por esas zonas.","Unos inyectores expulsan cantidades minúsculas de tinta en los puntos exactos.","Unas agujas calientes recorren un papel termosensible que se vuelve negro al contacto.","Se golpea una cinta entintada contra el papel con el relieve del carácter."],c:0,e:"En las impresoras láser un rayo láser incide sobre distintas zonas del papel dejándolas cargadas eléctricamente, y el tóner es atraído por esas zonas para formar los caracteres o imágenes. La segunda opción describe la inyección de tinta, la tercera la térmica y la cuarta las de impacto."},
+{q:"¿Qué afirmación es correcta sobre los periféricos de entrada/salida puros?",o:["Almacenan la información que pasa por ellos para que no se pierda.","Solo permiten introducir información en el ordenador.","Introducen información en el ordenador y también la sacan al exterior, pero no almacenan la información que pasa por ellos.","Solo permiten sacar información del ordenador."],c:2,e:"Los periféricos de entrada/salida pueden introducir información en el ordenador y también sacarla al exterior. Además, los periféricos de E/S puros no almacenan la información que pasa por ellos: simplemente realizan su tarea. Los periféricos de almacenamiento también son de E/S, pero en ellos la información se almacena durante un tiempo."},
+{q:"¿Cuál de los siguientes es un periférico de entrada/salida?",o:["El micrófono.","El monitor.","El escáner.","La pantalla táctil."],c:3,e:"La pantalla táctil es un periférico de entrada/salida: permite introducir datos y órdenes con un toque directo sobre su superficie y a su vez muestra los resultados. El micrófono y el escáner son periféricos de entrada, y el monitor es de salida. La impresora multifunción y el módem también son de E/S."},
+{q:"¿En qué capa del modelo OSI trabaja cada uno de estos dispositivos: concentrador (hub), conmutador (switch) y enrutador (router)?",o:["Hub capa 1 (física), switch capa 2 (enlace de datos) y router capa 3 (red).","Hub capa 2, switch capa 1 y router capa 4.","Hub capa 3, switch capa 2 y router capa 1.","Los tres trabajan en la capa 2 del modelo OSI."],c:0,e:"El concentrador (hub) centraliza el cableado, recibe una señal y la repite por sus puertos, y trabaja en la capa física (capa 1). El conmutador (switch) opera en la capa de enlace de datos (capa 2) y retransmite la información hacia los tramos donde está el destinatario de la trama. El enrutador (router) proporciona conectividad a nivel de red (capa 3) y encamina paquetes entre subredes."},
+{q:"¿En qué aspectos se puede centrar la seguridad de la información según el tema?",o:["En seguridad física y seguridad de redes únicamente.","En antivirus y cortafuegos.","En seguridad física, seguridad lógica y seguridad de los datos.","En copias de seguridad y SAI."],c:2,e:"El tema centra la seguridad de la información en tres aspectos: seguridad física, seguridad lógica y seguridad de los datos. Una de las principales funciones del administrador de sistemas es mantener la información accesible y segura, evitando que se pierda o corrompa."},
+{q:"¿Qué es la seguridad física según el tema?",o:["La que se ocupa de los riesgos de los datos promovidos por los usuarios.","La que protege únicamente frente a virus y gusanos de la red.","La que corrige los errores del software mediante parches.","La que suministra protección ante accesos no autorizados, daños e interferencias a las instalaciones de la organización y a la información."],c:3,e:"La seguridad física suministra protección ante accesos no autorizados, daños e interferencias a las instalaciones de la organización y a la información. Incluye asegurar áreas, controlar perímetros y entradas físicas e implantar equipamientos de seguridad."},
+{q:"En cuanto a la adecuación de las líneas eléctricas, el tema indica que se debe instalar al menos para los servidores…",o:["Un sistema de alimentación ininterrumpida (SAI), para que el sistema siga funcionando en caso de avería eléctrica.","Un cortafuegos corporativo.","Una política de restricción de derechos.","Un sistema de refrigeración por agua."],c:0,e:"Se debe instalar al menos para los servidores un sistema de alimentación ininterrumpida (SAI), de modo que el sistema pueda permanecer en funcionamiento en caso de avería eléctrica y se disponga del tiempo necesario para sacar una copia de seguridad de emergencia y echar abajo el sistema de forma controlada."},
+{q:"¿Cómo se denominan los sistemas de discos duros redundantes que funcionan al mismo tiempo para que, si uno se estropea, los otros sigan funcionando sin pérdida de información ni tiempo?",o:["SAI.","NIC.","WOL.","RAID."],c:3,e:"El tema indica que se instalan varios discos duros funcionando al mismo tiempo, de modo que si uno se estropea, los otros siguen funcionando sin pérdida de información ni tiempo. Estos sistemas de discos duros redundantes se conocen como RAID. Junto a ellos, las cajas de servidores suelen incluir fuentes de alimentación redundantes y tarjetas de red redundantes."},
+{q:"¿De qué se ocupa la seguridad lógica?",o:["De los riesgos que sufre la información sin que tenga que ver con fallos de hardware o el robo de material.","De los daños físicos en las instalaciones por fuego, agua o temperaturas extremas.","De los riesgos procedentes de los propios usuarios del sistema.","De la ubicación de las copias de respaldo."],c:0,e:"La seguridad lógica se ocupa de los riesgos que sufre la información del sistema sin que tenga nada que ver con los fallos de hardware o el robo de material. Los riesgos procedentes de los propios usuarios corresponden a la seguridad de los datos, y los daños a las instalaciones a la seguridad física."},
+{q:"Respecto a la protección antivirus, el tema recomienda…",o:["Instalar un antivirus y no actualizarlo para evitar incompatibilidades.","Instalar antivirus solo en los ordenadores portátiles.","Confiar únicamente en el cortafuegos, sin antivirus.","Instalar un software antivirus y mantenerlo actualizado; en sistemas controlados por servidor, es conveniente un producto corporativo que proteja toda la red, e instalar un cortafuegos entre la red interna e Internet."],c:3,e:"Según el tema es vital instalar un software antivirus y mantenerlo actualizado. En sistemas informáticos controlados por servidor conviene instalar un producto corporativo que proteja de virus toda la red, y también un cortafuegos entre la red local interna e Internet que impida la entrada de la mayoría de gusanos y virus."},
+{q:"¿Qué característica diferencia al «malware» de los virus y gusanos según el tema?",o:["Que siempre es ilegal y el antivirus lo detecta con facilidad.","Que son programas muy parecidos a virus y gusanos pero que son «legales», y pueden venir incluidos en un programa legal que instalamos, lo que hace inútiles la mayoría de antivirus.","Que solo afecta a sistemas Linux.","Que se corrige mediante parches del sistema operativo."],c:1,e:"Dentro del término «malware» se incluyen programas muy parecidos a virus y gusanos pero que son «legales». Pueden venir incluidos en un programa totalmente legal que instalamos, lo que hace inútiles la mayoría de antivirus; existen programas específicos para buscarlo y eliminarlo, y deben actualizarse aún con más frecuencia que el antivirus."},
+{q:"¿Cómo se denominan los errores de software que pueden ser aprovechados por otros programas para tomar el control del ordenador y cómo se corrigen?",o:["Gusanos; se corrigen con el cortafuegos.","Gusanos; se corrigen con copias de seguridad.","Vulnerabilidades; se corrigen aumentando la humedad ambiente.","Vulnerabilidades; suelen corregirse mediante parches de los desarrolladores."],c:3,e:"Los errores de software que pueden ser aprovechados por otros programas para tomar el control del ordenador se denominan «vulnerabilidades». Suelen ser corregidos por los desarrolladores mediante parches que hay que instalar en el sistema; si no se instalan, se puede sufrir el ataque de gusanos y virus que se introduzcan aprovechando dichas vulnerabilidades."},
+{q:"El tema advierte de que muchas veces los ataques no se producen desde fuera, sino desde dentro. ¿Cómo describe ese ataque?",o:["El atacante aprovecha una vulnerabilidad del software sin instalar los parches.","El atacante envía correos pidiendo la contraseña a los usuarios.","El atacante controla un ordenador portátil de un empleado cuando lo usa en su casa y, al volver a la empresa y conectarlo a la red, queda dentro del sistema, donde las medidas de seguridad suelen ser mucho menores.","El atacante arroja los desechos informáticos a un vertedero."],c:2,e:"El tema explica que muchas veces los ataques no se producen desde fuera, sino desde dentro: el atacante intenta controlar un ordenador portátil de cualquier empleado de la organización cuando lo usa en su casa y, una vez que vuelve a la empresa y lo conecta en red, el atacante está dentro del sistema, donde las medidas de seguridad suelen ser mucho menores."},
+{q:"¿A qué se refiere la seguridad de los datos según el tema?",o:["A los riesgos que afectan a los datos y que no vienen promovidos ni por un error en un dispositivo físico ni por un programa, sino por los propios usuarios del sistema.","A los riesgos promovidos por errores en dispositivos físicos.","A los riesgos promovidos por programas maliciosos.","A los riesgos de incendio, agua o temperaturas extremas en las instalaciones."],c:0,e:"La seguridad de los datos trata los riesgos de seguridad que afectan a los datos (a la información del sistema) pero que no vienen promovidos ni por un error en un dispositivo físico ni por un programa. Son los riesgos procedentes de los propios usuarios del sistema."},
+{q:"¿Cuál de estas medidas pertenece a la seguridad de los datos?",o:["La instalación de un SAI en los servidores.","La protección de los cables de datos frente a escuchas.","La política de restricción de derechos: cada usuario debe acceder solo a la parte de la información que necesita y solo con los permisos que necesita.","La instalación de fuentes de alimentación redundantes."],c:2,e:"Entre las medidas de seguridad de los datos están la formación del personal, las copias de seguridad, la política de restricción de derechos y la gestión de la ingeniería social. La política de restricción de derechos busca que cada usuario acceda solo a la parte de la información que necesita y solo con los permisos necesarios. Las demás opciones son medidas de seguridad física."},
+{q:"¿Qué es la ingeniería social según el tema?",o:["Un conjunto de normas para configurar cortafuegos.","Una técnica de programación de virus y gusanos.","Todo lo relacionado con el comportamiento y el engaño al ser humano, como avisar de que no se piden contraseñas por correo o no dejar entrar al sistema a una persona despedida el último día.","Un sistema de copias de seguridad periódicas."],c:2,e:"La ingeniería social abarca todo lo relacionado con el comportamiento y el engaño al ser humano: no dejar entrar en el sistema a una persona con la que la empresa tiene un conflicto el último día, avisar de que no se van a pedir contraseñas por correo, evitar contraseñas apuntadas debajo del monitor o equipos encendidos y conectados, etc."},
+{q:"¿Qué es la electricidad estática?",o:["Una corriente eléctrica continua que suministra la fuente de alimentación.","Una carga eléctrica causada por un desequilibrio de electrones en la superficie de un material, que produce un campo eléctrico.","Un fallo del sistema operativo que provoca el apagado del equipo.","La corriente que circula por la línea telefónica."],c:1,e:"La electricidad estática es una carga eléctrica causada por un desequilibrio de electrones en la superficie de un material. Este desequilibrio produce un campo eléctrico que puede interactuar con otros objetos a cierta distancia; el ejemplo más típico son los rayos."},
+{q:"¿Qué puede provocar una descarga electrostática (ESD) al manipular un dispositivo semiconductor?",o:["Nada, ya que los semiconductores son inmunes a la electricidad estática.","Únicamente un aumento de la velocidad del dispositivo.","Cambiar sus características eléctricas, degradándolo o destruyéndolo, o alterar su operación normal causando mal funcionamiento.","Daños graves en la salud de la persona que lo manipula."],c:2,e:"La descarga electrostática (ESD) es un fenómeno eléctrico que hace circular una corriente repentina y momentáneamente entre dos objetos de distinto potencial. Puede cambiar las características eléctricas de un dispositivo semiconductor, degradándolo o destruyéndolo, y alterar la operación normal de un sistema electrónico causando mal funcionamiento."},
+{q:"¿Qué medida es correcta para prevenir descargas electrostáticas durante el montaje de un equipo?",o:["Aumentar la humedad ambiente, usar calzado con suela de cuero, alfombras antiestáticas, espray antiestático y brazaletes o bandas antiestáticas.","Usar zapatos con suela de goma y disminuir la humedad ambiente.","Colocar los componentes sobre una superficie no conectada a tierra y tocar los contactos.","Sacar los componentes de su embalaje antiestático lo antes posible."],c:0,e:"El tema recomienda aumentar la humedad ambiente (humidificadores, plantas, acuarios…), usar alfombras antiestáticas, zapatos con suela de cuero (no de goma), espray antiestático, bandas o brazaletes antiestáticos, trabajar en áreas adecuadas y evitar tocar contactos de chips y tarjetas. Los componentes se mantienen en su embalaje hasta estar en un entorno libre de estática y se colocan en superficies conectadas a tierra."},
+{q:"¿Qué significa «descargarnos» antes de manipular el interior del ordenador y cómo se recomienda hacerlo?",o:["Apagar y desenchufar la fuente de alimentación y esperar a que se enfríe.","Dejar enchufada la fuente de alimentación y tocar algo de metal que no esté pintado.","Tocar los contactos de los chips y las tarjetas para descargar la electricidad.","Aumentar la temperatura de la sala y usar guantes de goma."],c:1,e:"El tema recomienda «descargarnos» antes de manipular el interior del ordenador dejando enchufada la fuente de alimentación y tocando algo de metal que no esté pintado. Además, conviene evitar tocar los contactos de chips y tarjetas y utilizar bandas o brazaletes en las muñecas. Los componentes sensibles a la estática están marcados con avisos impresos en negro sobre fondo amarillo."},
+{q:"¿Cuáles son los tres problemas medioambientales relacionados con la fabricación de ordenadores que señala el tema?",o:["Exceso de ruido, radiación electromagnética y residuos plásticos.","Uso de muchas sustancias tóxicas en la producción, consumo muy elevado de agua y energía, y gran volumen de residuos (también tóxicos).","Consumo de papel, tinta y energía.","Emisiones de CO₂, lluvia ácida y agujero de ozono."],c:1,e:"El tema señala tres problemas medioambientales relacionados con la fabricación de ordenadores: el uso de muchas sustancias tóxicas en el proceso de producción, un consumo muy elevado de agua y energía y el gran volumen de residuos (también tóxicos) que generan."},
+{q:"¿Cuáles son los materiales más abundantes en un ordenador y qué se recomienda hacer con los desechos eléctricos y electrónicos?",o:["Oro, plata, platino y titanio; se recomienda incinerarlos.","Plástico y vidrio; se recomienda arrojarlos a un vertedero.","Silicio y arseniuro de galio; se recomienda enterrarlos.","Plásticos, acero, silicio, aluminio y cobre; se recomienda llevarlos a un punto limpio."],c:3,e:"Los materiales más abundantes en un ordenador son plásticos, acero, silicio, aluminio y cobre; en la fabricación de chips y placas se usan hasta un millar de sustancias químicas, algunas muy contaminantes. Los desechos eléctricos y electrónicos arrojados a vertederos o quemados en incineradoras contaminan el suelo y el aire, por lo que hay que informarse del punto limpio más cercano para desechar allí el material informático."}
+];
+
+/* ===== APLICACIÓN ===== */
+const LETTERS = ["A", "B", "C", "D"];
+const N = QUESTIONS.length;
+const STORAGE_KEY = "fh-test-hardware-tema3-4-v1";
+
+const el = id => document.getElementById(id);
+const optionsEl = el("options");
+const feedbackEl = el("feedback");
+const quizInner = el("quizInner");
+const quizEl = document.querySelector(".quiz");
+const gridEl = el("grid");
+const gridBtns = [];
+
+let answers = new Array(N).fill(null);
+let current = 0;
+
+/* --- Persistencia --- */
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(answers)); } catch (e) {}
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (Array.isArray(data) && data.length === N) {
+      answers = data.map(v => (Number.isInteger(v) && v >= 0 && v < 4) ? v : null);
+    }
+  } catch (e) {}
+}
+
+/* --- Cuadrícula de navegación --- */
+function buildGrid() {
+  for (let i = 0; i < N; i++) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "qbtn";
+    b.textContent = i + 1;
+    b.addEventListener("click", () => go(i, true));
+    gridEl.appendChild(b);
+    gridBtns.push(b);
+  }
+}
+
+function updateGrid() {
+  gridBtns.forEach((b, i) => {
+    const a = answers[i];
+    const state = a === null ? "blank" : (a === QUESTIONS[i].c ? "correct" : "wrong");
+    b.classList.toggle("current", i === current);
+    b.classList.toggle("correct", state === "correct");
+    b.classList.toggle("wrong", state === "wrong");
+    const label = state === "correct" ? "correcta" : state === "wrong" ? "fallada" : "sin contestar";
+    b.setAttribute("aria-label", "Pregunta " + (i + 1) + ": " + label);
+    b.setAttribute("aria-current", i === current ? "true" : "false");
+  });
+}
+
+/* --- Estadísticas --- */
+function updateStats() {
+  let ok = 0, ko = 0;
+  answers.forEach((a, i) => {
+    if (a === null) return;
+    if (a === QUESTIONS[i].c) ok++; else ko++;
+  });
+  const blank = N - ok - ko;
+  el("statOk").textContent = ok;
+  el("statKo").textContent = ko;
+  el("statBlank").textContent = blank;
+  el("progressBar").style.width = ((N - blank) / N * 100) + "%";
+
+  const tip = el("tip");
+  if (blank === 0) {
+    const pct = Math.round(ok / N * 100);
+    tip.className = "tip done";
+    tip.innerHTML = "<strong>Test completado</strong><br>Has acertado <strong>" + ok +
+      "</strong> de " + N + " preguntas (<strong>" + pct + " %</strong>).";
+  } else {
+    tip.className = "tip";
+    tip.innerHTML = "<strong>Corrección al instante:</strong> elige una opción y se marcará en verde o rojo. Puedes saltar a cualquier pregunta desde la cuadrícula.";
+  }
+}
+
+/* --- Render de la pregunta --- */
+function render() {
+  const q = QUESTIONS[current];
+  const ans = answers[current];
+
+  quizInner.classList.remove("anim");
+  void quizInner.offsetWidth;
+  quizInner.classList.add("anim");
+
+  el("qBadge").textContent = "Pregunta " + (current + 1) + " de " + N;
+
+  const badge = el("stateBadge");
+  if (ans === null) {
+    badge.textContent = "Sin contestar";
+    badge.className = "state-badge";
+  } else if (ans === q.c) {
+    badge.textContent = "✓ Correcta";
+    badge.className = "state-badge correct";
+  } else {
+    badge.textContent = "✕ Incorrecta";
+    badge.className = "state-badge wrong";
+  }
+
+  el("qText").textContent = q.q;
+  optionsEl.innerHTML = "";
+
+  q.o.forEach((text, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option";
+
+    const letter = document.createElement("span");
+    letter.className = "letter";
+    letter.textContent = LETTERS[i];
+
+    const txt = document.createElement("span");
+    txt.className = "opt-text";
+    txt.textContent = text;
+
+    const mark = document.createElement("span");
+    mark.className = "mark";
+
+    btn.append(letter, txt, mark);
+
+    if (ans === null) {
+      btn.addEventListener("click", () => choose(i));
+    } else {
+      btn.disabled = true;
+      if (i === q.c) {
+        btn.classList.add("correct");
+        mark.textContent = "✓";
+      } else if (i === ans) {
+        btn.classList.add("wrong");
+        mark.textContent = "✕";
+      } else {
+        btn.classList.add("dim");
+      }
+    }
+    optionsEl.appendChild(btn);
+  });
+
+  if (ans === null) {
+    feedbackEl.hidden = true;
+    feedbackEl.className = "feedback";
+    feedbackEl.innerHTML = "";
+  } else {
+    const ok = ans === q.c;
+    feedbackEl.hidden = false;
+    feedbackEl.className = "feedback " + (ok ? "correct" : "wrong");
+    feedbackEl.innerHTML = "";
+    const title = document.createElement("strong");
+    title.textContent = ok
+      ? "✓ ¡Correcto!"
+      : "✕ Incorrecto. La respuesta correcta es la " + LETTERS[q.c] + ".";
+    const exp = document.createElement("div");
+    exp.className = "exp";
+    exp.textContent = q.e;
+    feedbackEl.append(title, exp);
+  }
+
+  el("prevBtn").disabled = current === 0;
+  el("nextBtn").disabled = current === N - 1;
+
+  updateGrid();
+  updateStats();
+}
+
+/* --- Acciones --- */
+function choose(i) {
+  if (answers[current] !== null) return;
+  answers[current] = i;
+  save();
+  render();
+  if (i !== QUESTIONS[current].c) {
+    const wrongBtn = optionsEl.querySelector(".option.wrong");
+    if (wrongBtn) wrongBtn.classList.add("shake");
+  }
+}
+
+function go(i, scroll) {
+  if (i < 0 || i >= N) return;
+  current = i;
+  render();
+  if (scroll && window.matchMedia("(max-width: 860px)").matches) {
+    quizEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+el("prevBtn").addEventListener("click", () => go(current - 1));
+el("nextBtn").addEventListener("click", () => go(current + 1));
+
+el("resetBtn").addEventListener("click", () => {
+  if (!confirm("¿Seguro que quieres reiniciar el test y borrar todas tus respuestas?")) return;
+  answers = new Array(N).fill(null);
+  current = 0;
+  save();
+  render();
+});
+
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  if (k === "ArrowLeft") { e.preventDefault(); go(current - 1); }
+  else if (k === "ArrowRight") { e.preventDefault(); go(current + 1); }
+  else if (/^[1-4]$/.test(k)) { choose(Number(k) - 1); }
+  else if (/^[a-dA-D]$/.test(k)) { choose(k.toLowerCase().charCodeAt(0) - 97); }
+});
+
+/* --- Inicio --- */
+load();
+buildGrid();
+render();
+</script>
+</body>
+</html>
