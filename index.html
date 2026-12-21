@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Estudio ASIR | Portal de Apuntes</title>
+  <title>Estudio ASIR | Portal de Recursos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -11,12 +11,10 @@
     :root {
       --bg: #f8fafc;
       --surface: #ffffff;
-      --surface-hover: #f1f5f9;
       --text: #0f172a;
       --text-muted: #64748b;
       --border: #e2e8f0;
       --primary: #2563eb;
-      --primary-soft: #eff6ff;
       --fh-color: #0ea5e9;
       --fh-bg: #e0f2fe;
       --redes-color: #10b981;
@@ -30,12 +28,10 @@
     [data-theme="dark"] {
       --bg: #0f172a;
       --surface: #1e293b;
-      --surface-hover: #334155;
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --border: #334155;
       --primary: #3b82f6;
-      --primary-soft: rgba(59, 130, 246, 0.15);
       --fh-color: #38bdf8;
       --fh-bg: rgba(56, 189, 248, 0.15);
       --redes-color: #34d399;
@@ -63,7 +59,6 @@
       flex-direction: column;
     }
 
-    /* Header */
     header {
       background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #4f46e5 100%);
       color: white;
@@ -142,7 +137,6 @@
       transform: translateY(-2px);
     }
 
-    /* Main Container */
     main {
       max-width: 1000px;
       width: 100%;
@@ -153,7 +147,6 @@
       flex: 1;
     }
 
-    /* Search Bar */
     .search-wrapper {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -185,7 +178,6 @@
       color: var(--text-muted);
     }
 
-    /* Grid & Cards */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
@@ -216,6 +208,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 0.5rem;
     }
 
     .icon-box {
@@ -226,6 +219,7 @@
       align-items: center;
       justify-content: center;
       font-size: 1.35rem;
+      flex-shrink: 0;
     }
 
     .tag {
@@ -235,6 +229,7 @@
       letter-spacing: 0.04em;
       padding: 0.28rem 0.65rem;
       border-radius: 999px;
+      text-align: right;
     }
 
     .fh .icon-box, .fh .tag { background: var(--fh-bg); color: var(--fh-color); }
@@ -279,7 +274,6 @@
       transform: translateX(4px);
     }
 
-    /* Footer */
     footer {
       text-align: center;
       padding: 2rem 1rem;
@@ -304,7 +298,7 @@
       <div>
         <div class="badge">💻 1º ASIR • Recursos</div>
         <h1>Estudio ASIR</h1>
-        <p class="subtitle">Acceso rápido a apuntes, resúmenes interactivos y material de estudio de cada módulo.</p>
+        <p class="subtitle">Acceso rápido a tests, juegos interactivos y repaso de cada asignatura.</p>
       </div>
       <button class="theme-btn" id="themeToggle" title="Cambiar tema" aria-label="Cambiar entre modo claro y oscuro">
         🌙
@@ -318,50 +312,50 @@
         <circle cx="11" cy="11" r="8"></circle>
         <path d="m21 21-4.35-4.35"></path>
       </svg>
-      <input type="text" id="searchInput" placeholder="Buscar tema o asignatura (ej. hardware, placa, redes, inglés)...">
+      <input type="text" id="searchInput" placeholder="Buscar por asignatura, test, placa base, redes o inglés...">
     </div>
 
     <div class="grid" id="cardsGrid">
 
-      <!-- Fundamentos de Hardware - T2 -->
+      <!-- Fundamentos de Hardware - Test Normal (49 preguntas) -->
       <a href="https://enriquespsa.github.io/estudioasir/fht2.html" class="card fh">
         <div class="card-top">
-          <div class="icon-box">🖥️</div>
-          <span class="tag">Hardware</span>
+          <div class="icon-box">📝</div>
+          <span class="tag">Test • 49 preguntas</span>
         </div>
-        <h2>Fundamentos de Hardware — Tema 2</h2>
-        <p>Apuntes y repaso general del Tema 2 de Fundamentos de Hardware.</p>
+        <h2>Placa Base — Test Normal</h2>
+        <p>Cuestionario tipo test de 49 preguntas sobre la placa base (Tema 2 de Fundamentos de Hardware).</p>
         <div class="card-footer">
           <span class="file-name">fht2.html</span>
-          <span class="arrow">Abrir →</span>
+          <span class="arrow">Practicar →</span>
         </div>
       </a>
 
-      <!-- Fundamentos de Hardware - T2 Ext -->
+      <!-- Fundamentos de Hardware - Test Extendido (100 preguntas) -->
       <a href="https://enriquespsa.github.io/estudioasir/fht2ext.html" class="card fh">
         <div class="card-top">
-          <div class="icon-box">⚙️</div>
-          <span class="tag">Hardware</span>
+          <div class="icon-box">🧠</div>
+          <span class="tag">Test • 100 preguntas</span>
         </div>
-        <h2>Fundamentos de Hardware — T2 (Extendido)</h2>
-        <p>Contenido ampliado y detalles extra del Tema 2 de Hardware.</p>
+        <h2>Placa Base — Test Extendido</h2>
+        <p>Cuestionario tipo test ampliado con 100 preguntas para un repaso completo de la placa base.</p>
         <div class="card-footer">
           <span class="file-name">fht2ext.html</span>
-          <span class="arrow">Abrir →</span>
+          <span class="arrow">Practicar →</span>
         </div>
       </a>
 
-      <!-- Fundamentos de Hardware - T2 Placa -->
+      <!-- Fundamentos de Hardware - Juego interactivo Placa Base -->
       <a href="https://enriquespsa.github.io/estudioasir/fht2placa.html" class="card fh">
         <div class="card-top">
-          <div class="icon-box">🔌</div>
-          <span class="tag">Hardware</span>
+          <div class="icon-box">🧩</div>
+          <span class="tag">Interactivo</span>
         </div>
-        <h2>Fundamentos de Hardware — La Placa Base</h2>
-        <p>Guía específica sobre arquitectura, componentes y conectores de la placa base.</p>
+        <h2>Placa Base — Asigna las piezas</h2>
+        <p>Ejercicio visual interactivo: arrastra y asigna cada componente (como la CPU) en su lugar correcto de la imagen.</p>
         <div class="card-footer">
           <span class="file-name">fht2placa.html</span>
-          <span class="arrow">Abrir →</span>
+          <span class="arrow">Jugar →</span>
         </div>
       </a>
 
@@ -369,13 +363,13 @@
       <a href="https://enriquespsa.github.io/estudioasir/redest2.html" class="card redes">
         <div class="card-top">
           <div class="icon-box">🌐</div>
-          <span class="tag">Redes</span>
+          <span class="tag">Test</span>
         </div>
-        <h2>Planificación y Admin. de Redes — Tema 2</h2>
-        <p>Material de estudio y conceptos clave del Tema 2 de Redes.</p>
+        <h2>Redes — Tema 2</h2>
+        <p>Cuestionario tipo test para practicar los contenidos del Tema 2 de Redes.</p>
         <div class="card-footer">
           <span class="file-name">redest2.html</span>
-          <span class="arrow">Abrir →</span>
+          <span class="arrow">Practicar →</span>
         </div>
       </a>
 
@@ -383,18 +377,18 @@
       <a href="https://enriquespsa.github.io/estudioasir/english.html" class="card en">
         <div class="card-top">
           <div class="icon-box">🇬🇧</div>
-          <span class="tag">Inglés</span>
+          <span class="tag">Gramática</span>
         </div>
-        <h2>Inglés Técnico</h2>
-        <p>Portal principal con todas las unidades de gramática, tiempos verbales y vocabulario.</p>
+        <h2>Inglés — Tiempos verbales</h2>
+        <p>Portal para repasar la gramática de distintos tiempos verbales y sus ejercicios.</p>
         <div class="card-footer">
           <span class="file-name">english.html</span>
-          <span class="arrow">Abrir →</span>
+          <span class="arrow">Repasar →</span>
         </div>
       </a>
 
       <div class="no-results" id="noResults">
-        No se encontró ningún tema que coincida con tu búsqueda.
+        No se encontró ningún recurso que coincida con tu búsqueda.
       </div>
 
     </div>
