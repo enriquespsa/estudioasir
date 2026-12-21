@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estudio ASIR | Portal de Apuntes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-hover: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --fh-color: #0ea5e9;
+      --fh-bg: #e0f2fe;
+      --redes-color: #10b981;
+      --redes-bg: #d1fae5;
+      --en-color: #8b5cf6;
+      --en-bg: #ede9fe;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+      --shadow-hover: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.15);
+      --fh-color: #38bdf8;
+      --fh-bg: rgba(56, 189, 248, 0.15);
+      --redes-color: #34d399;
+      --redes-bg: rgba(52, 211, 153, 0.15);
+      --en-color: #a78bfa;
+      --en-bg: rgba(167, 139, 250, 0.15);
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.3);
+      --shadow-hover: 0 10px 20px -3px rgb(0 0 0 / 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #4f46e5 100%);
+      color: white;
+      padding: 3rem 1.5rem 4.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+    }
+
+    .header-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 0.85rem;
+    }
+
+    h1 {
+      font-size: clamp(1.85rem, 4vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: rgba(255, 255, 255, 0.88);
+      max-width: 550px;
+    }
+
+    .theme-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: white;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      backdrop-filter: blur(8px);
+      transition: transform 0.2s, background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .theme-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+      transform: translateY(-2px);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1000px;
+      width: 100%;
+      margin: -2.25rem auto 3rem;
+      padding: 0 1.25rem;
+      position: relative;
+      z-index: 2;
+      flex: 1;
+    }
+
+    /* Search Bar */
+    .search-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 2rem;
+    }
+
+    .search-wrapper svg {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .search-wrapper input {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.98rem;
+      width: 100%;
+      outline: none;
+    }
+
+    .search-wrapper input::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* Grid & Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      box-shadow: var(--shadow);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--primary);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .icon-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .fh .icon-box, .fh .tag { background: var(--fh-bg); color: var(--fh-color); }
+    .redes .icon-box, .redes .tag { background: var(--redes-bg); color: var(--redes-color); }
+    .en .icon-box, .en .tag { background: var(--en-bg); color: var(--en-color); }
+
+    .card h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      flex: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .card-footer .file-name {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .arrow {
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover .arrow {
+      transform: translateX(4px);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .no-results {
+      display: none;
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+      grid-column: 1 / -1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div>
+        <div class="badge">💻 1º ASIR • Recursos</div>
+        <h1>Estudio ASIR</h1>
+        <p class="subtitle">Acceso rápido a apuntes, resúmenes interactivos y material de estudio de cada módulo.</p>
+      </div>
+      <button class="theme-btn" id="themeToggle" title="Cambiar tema" aria-label="Cambiar entre modo claro y oscuro">
+        🌙
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="search-wrapper">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.35-4.35"></path>
+      </svg>
+      <input type="text" id="searchInput" placeholder="Buscar tema o asignatura (ej. hardware, placa, redes, inglés)...">
+    </div>
+
+    <div class="grid" id="cardsGrid">
+
+      <!-- Fundamentos de Hardware - T2 -->
+      <a href="https://enriquespsa.github.io/estudioasir/fht2.html" class="card fh">
+        <div class="card-top">
+          <div class="icon-box">🖥️</div>
+          <span class="tag">Hardware</span>
+        </div>
+        <h2>Fundamentos de Hardware — Tema 2</h2>
+        <p>Apuntes y repaso general del Tema 2 de Fundamentos de Hardware.</p>
+        <div class="card-footer">
+          <span class="file-name">fht2.html</span>
+          <span class="arrow">Abrir →</span>
+        </div>
+      </a>
+
+      <!-- Fundamentos de Hardware - T2 Ext -->
+      <a href="https://enriquespsa.github.io/estudioasir/fht2ext.html" class="card fh">
+        <div class="card-top">
+          <div class="icon-box">⚙️</div>
+          <span class="tag">Hardware</span>
+        </div>
+        <h2>Fundamentos de Hardware — T2 (Extendido)</h2>
+        <p>Contenido ampliado y detalles extra del Tema 2 de Hardware.</p>
+        <div class="card-footer">
+          <span class="file-name">fht2ext.html</span>
+          <span class="arrow">Abrir →</span>
+        </div>
+      </a>
+
+      <!-- Fundamentos de Hardware - T2 Placa -->
+      <a href="https://enriquespsa.github.io/estudioasir/fht2placa.html" class="card fh">
+        <div class="card-top">
+          <div class="icon-box">🔌</div>
+          <span class="tag">Hardware</span>
+        </div>
+        <h2>Fundamentos de Hardware — La Placa Base</h2>
+        <p>Guía específica sobre arquitectura, componentes y conectores de la placa base.</p>
+        <div class="card-footer">
+          <span class="file-name">fht2placa.html</span>
+          <span class="arrow">Abrir →</span>
+        </div>
+      </a>
+
+      <!-- Redes - T2 -->
+      <a href="https://enriquespsa.github.io/estudioasir/redest2.html" class="card redes">
+        <div class="card-top">
+          <div class="icon-box">🌐</div>
+          <span class="tag">Redes</span>
+        </div>
+        <h2>Planificación y Admin. de Redes — Tema 2</h2>
+        <p>Material de estudio y conceptos clave del Tema 2 de Redes.</p>
+        <div class="card-footer">
+          <span class="file-name">redest2.html</span>
+          <span class="arrow">Abrir →</span>
+        </div>
+      </a>
+
+      <!-- Inglés -->
+      <a href="https://enriquespsa.github.io/estudioasir/english.html" class="card en">
+        <div class="card-top">
+          <div class="icon-box">🇬🇧</div>
+          <span class="tag">Inglés</span>
+        </div>
+        <h2>Inglés Técnico</h2>
+        <p>Portal principal con todas las unidades de gramática, tiempos verbales y vocabulario.</p>
+        <div class="card-footer">
+          <span class="file-name">english.html</span>
+          <span class="arrow">Abrir →</span>
+        </div>
+      </a>
+
+      <div class="no-results" id="noResults">
+        No se encontró ningún tema que coincida con tu búsqueda.
+      </div>
+
+    </div>
+  </main>
+
+  <footer>
+    Hecho para estudiar ASIR • Repositorio de <strong>enriquespsa</strong>
+  </footer>
+
+  <script>
+    // Modo claro / oscuro con persistencia en localStorage
+    const themeToggle = document.getElementById('themeToggle');
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    if (savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      themeToggle.textContent = '☀️';
+    }
+
+    themeToggle.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+      themeToggle.textContent = next === 'dark' ? '☀️' : '🌙';
+    });
+
+    // Buscador en tiempo real
+    const searchInput = document.getElementById('searchInput');
+    const cards = document.querySelectorAll('.card');
+    const noResults = document.getElementById('noResults');
+
+    searchInput.addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase().trim();
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const text = card.textContent.toLowerCase();
+        if (text.includes(query)) {
+          card.style.display = 'flex';
+          visibleCount++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+    });
+  </script>
+</body>
+</html>
